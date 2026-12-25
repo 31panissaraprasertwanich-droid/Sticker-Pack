@@ -84,7 +84,6 @@
       display: grid; place-items: center;
       overflow: hidden;
       border: 1px solid var(--line);
-      position: relative;
     }
     .bg-checker {
       background-color: #fff;
@@ -134,11 +133,11 @@
           <button type="button" data-bg="bg-dark">ดำ</button>
         </div>
 
-        <label class="btn" for="fileInput">พรีวิวไฟล์ PNG</label>
-        <input id="fileInput" type="file" accept="image/png" multiple />
+        <label class="btn" for="fileInput">พรีวิวไฟล์รูป</label>
+        <input id="fileInput" type="file" accept="image/png,image/jpeg" multiple />
 
         <label class="btn" for="dirInput">พรีวิวทั้งโฟลเดอร์</label>
-        <input id="dirInput" type="file" accept="image/png" webkitdirectory directory multiple />
+        <input id="dirInput" type="file" accept="image/png,image/jpeg" webkitdirectory directory multiple />
 
         <button id="clearPreviewBtn" type="button" style="display:none;">กลับไปใช้ไฟล์บนเว็บ</button>
         <a id="zipBtn" class="btn primary" href="#" download>ดาวน์โหลดทั้งเซ็ต (.ZIP)</a>
@@ -157,51 +156,32 @@
   </main>
 
   <script>
+    const lineAlbum16 = Array.from({ length: 16 }, (_, i) => ({
+      file: `LINE_ALBUM_Stickers 01_261225_${i + 1}.jpg`,
+      text: `ใบที่ ${i + 1}`
+    }));
+
     const PACKS = [
       {
         id: "housekeeper",
         name: "หัวหน้าแม่บ้าน พร้อมดูแล (16 ใบ)",
         dir: "stickers/housekeeper",
         zip: "stickers/housekeeper/pack.zip",
-        items: [
-          { file: "01.png", text: "สวัสดีค่ะ" },
-          { file: "02.png", text: "รับทราบค่ะ" },
-          { file: "03.png", text: "ติดตรวจห้องค่ะ" },
-          { file: "04.png", text: "เลิกงานแล้วค่ะ" }
-        ]
+        items: lineAlbum16
       },
       {
         id: "duo3d",
         name: "คู่หูตัวป่วน 3D ปั้นดินน้ำมัน (16 ใบ)",
         dir: "stickers/duo3d",
         zip: "stickers/duo3d/pack.zip",
-        items: [
-          { file: "01.png", text: "ฮัลโหลลล" },
-          { file: "02.png", text: "หิวข้าววว" },
-          { file: "03.png", text: "ป่วนแป๊บ" },
-          { file: "04.png", text: "ฝันดีนะ" }
-        ]
+        items: lineAlbum16
       },
       {
         id: "family",
         name: "ครอบครัวสายฮา (16 ใบ)",
         dir: "stickers/family",
         zip: "stickers/family/pack.zip",
-        items: [
-          { file: "01.png", text: "ฮัลโหลลล ทุกคน!" },
-          { file: "02.png", text: "สลบแป๊บ ไม่ไหวแล้ว" },
-          { file: "03.png", text: "บ๊ายบาย เจอกันน้า" }
-        ]
-      },
-      {
-        id: "singles",
-        name: "สติกเกอร์เดี่ยว",
-        dir: "stickers/singles",
-        zip: "stickers/singles/pack.zip",
-        items: [
-          { file: "love-but.png", text: "รักนะ..แต่" },
-          { file: "ok-that.png", text: "เค.. ตามนั้น" }
-        ]
+        items: lineAlbum16
       }
     ];
 
@@ -216,7 +196,7 @@
     const clearPreviewBtn = document.getElementById("clearPreviewBtn");
 
     let currentBg = "bg-checker";
-    let localPreviewItems = null; // [{ file, text, url }]
+    let localPreviewItems = null;
     let activeObjectUrls = [];
 
     PACKS.forEach((p, idx) => {
@@ -252,12 +232,10 @@
       const items = localPreviewItems || pack.items.map(it => ({
         file: it.file,
         text: it.text,
-        url: `${pack.dir}/${it.file}`,
-        isLocal: false
+        url: `${pack.dir}/${encodeURIComponent(it.file)}`
       }));
 
       let loadedCount = 0;
-      let settledCount = 0;
       packCount.textContent = `กำลังตรวจ ${items.length} ไฟล์...`;
 
       items.forEach(item => {
@@ -275,11 +253,10 @@
         dl.className = "dl";
         dl.href = item.url;
         dl.download = item.file;
-        dl.textContent = "ดาวน์โหลด PNG";
+        dl.textContent = "ดาวน์โหลดไฟล์";
 
         img.addEventListener("load", () => {
           loadedCount += 1;
-          settledCount += 1;
           packCount.textContent = localPreviewItems
             ? `พรีวิว ${items.length} ไฟล์จากเครื่อง`
             : `ขึ้นแล้ว ${loadedCount}/${items.length} ไฟล์`;
@@ -287,7 +264,6 @@
         });
 
         img.addEventListener("error", () => {
-          settledCount += 1;
           card.classList.add("missing");
           thumb.innerHTML = `<div class="missing-note">ไม่พบไฟล์<br>${item.file}</div>`;
           dl.classList.add("disabled");
@@ -307,31 +283,19 @@
         card.append(thumb, label, dl);
         grid.appendChild(card);
       });
-
-      if (items.length === 0) {
-        packCount.textContent = "0 ไฟล์";
-        updateStatus(0, 0);
-      } else if (settledCount === 0) {
-        updateStatus(0, items.length);
-      }
     }
 
     function handleFilesSelected(fileList) {
-      const pngs = Array.from(fileList || [])
-        .filter(f => f.type === "image/png" || f.name.toLowerCase().endsWith(".png"))
-        .sort((a, b) => a.name.localeCompare(b.name, "th"));
-      if (!pngs.length) return;
+      const imgs = Array.from(fileList || [])
+        .filter(f => /\.(png|jpe?g)$/i.test(f.name))
+        .sort((a, b) => a.name.localeCompare(b.name, "th", { numeric: true }));
+      if (!imgs.length) return;
 
       revokeLocalUrls();
-      localPreviewItems = pngs.map(f => {
+      localPreviewItems = imgs.map(f => {
         const url = URL.createObjectURL(f);
         activeObjectUrls.push(url);
-        return {
-          file: f.name,
-          text: f.name.replace(/\.png$/i, ""),
-          url,
-          isLocal: true
-        };
+        return { file: f.name, text: f.name, url };
       });
       clearPreviewBtn.style.display = "inline-flex";
       render();
