@@ -13,6 +13,7 @@
       --line: #e3e7ee;
       --accent: #14171c;
       --ok: #16a34a;
+      --warn: #dc2626;
     }
     * { box-sizing: border-box; }
     body {
@@ -23,7 +24,7 @@
     }
     header {
       position: sticky; top: 0; z-index: 10;
-      background: rgba(255,255,255,0.92);
+      background: rgba(255,255,255,0.94);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--line);
       padding: 14px 20px;
@@ -39,7 +40,7 @@
       margin-top: 12px;
       display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
     }
-    select, button, a.btn {
+    select, button, a.btn, label.btn {
       font: inherit; font-size: 13px;
       border-radius: 10px;
       border: 1px solid var(--line);
@@ -57,6 +58,7 @@
     .seg button { border: 0; border-radius: 0; }
     .seg button.active { background: var(--accent); color: #fff; }
     .dot { width: 8px; height: 8px; border-radius: 99px; background: var(--ok); display: inline-block; }
+    .dot.warn { background: var(--warn); }
 
     main { padding: 20px; }
     .meta {
@@ -75,12 +77,14 @@
       padding: 10px;
       display: flex; flex-direction: column; gap: 8px;
     }
+    .tile.missing { border-color: #fecaca; }
     .thumb {
       aspect-ratio: 1 / 1;
       border-radius: 10px;
       display: grid; place-items: center;
       overflow: hidden;
       border: 1px solid var(--line);
+      position: relative;
     }
     .bg-checker {
       background-color: #fff;
@@ -95,6 +99,10 @@
     .bg-light { background: #ffffff; }
     .bg-dark  { background: #14171c; }
     .thumb img { max-width: 92%; max-height: 92%; object-fit: contain; }
+    .missing-note {
+      font-size: 11px; color: var(--warn); text-align: center; padding: 8px;
+      background: #fef2f2; border-radius: 8px;
+    }
     .label { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .dl {
       text-align: center; font-size: 12px; padding: 6px 8px;
@@ -102,6 +110,8 @@
       color: var(--text); text-decoration: none; background: #fafbfc;
     }
     .dl:hover { background: #eef1f5; }
+    .dl.disabled { opacity: 0.45; pointer-events: none; }
+    input[type="file"] { display: none; }
   </style>
 </head>
 <body>
@@ -110,9 +120,9 @@
       <div class="top">
         <div>
           <h1>THEO Sticker Pack</h1>
-          <div class="sub">กดโหลดทีละใบหรือโหลดทั้งเซ็ต (.ZIP) — ใช้ส่งเป็นรูปในแชทหรือเอาไปทำแพ็กต่อได้</div>
+          <div class="sub">กดโหลดทีละใบหรือโหลดทั้งเซ็ต (.ZIP) — หรือพรีวิวไฟล์จากเครื่องก่อนอัปขึ้น GitHub</div>
         </div>
-        <div class="sub"><span class="dot"></span> พร้อมแชร์</div>
+        <div id="statusBadge" class="sub"><span class="dot"></span> พร้อมแชร์</div>
       </div>
 
       <div class="controls">
@@ -124,6 +134,13 @@
           <button type="button" data-bg="bg-dark">ดำ</button>
         </div>
 
+        <label class="btn" for="fileInput">พรีวิวไฟล์ PNG</label>
+        <input id="fileInput" type="file" accept="image/png" multiple />
+
+        <label class="btn" for="dirInput">พรีวิวทั้งโฟลเดอร์</label>
+        <input id="dirInput" type="file" accept="image/png" webkitdirectory directory multiple />
+
+        <button id="clearPreviewBtn" type="button" style="display:none;">กลับไปใช้ไฟล์บนเว็บ</button>
         <a id="zipBtn" class="btn primary" href="#" download>ดาวน์โหลดทั้งเซ็ต (.ZIP)</a>
       </div>
     </div>
@@ -193,7 +210,14 @@
     const zipBtn = document.getElementById("zipBtn");
     const packTitle = document.getElementById("packTitle");
     const packCount = document.getElementById("packCount");
+    const statusBadge = document.getElementById("statusBadge");
+    const fileInput = document.getElementById("fileInput");
+    const dirInput = document.getElementById("dirInput");
+    const clearPreviewBtn = document.getElementById("clearPreviewBtn");
+
     let currentBg = "bg-checker";
+    let localPreviewItems = null; // [{ file, text, url }]
+    let activeObjectUrls = [];
 
     PACKS.forEach((p, idx) => {
       const opt = document.createElement("option");
@@ -202,27 +226,128 @@
       packSelect.appendChild(opt);
     });
 
+    function revokeLocalUrls() {
+      activeObjectUrls.forEach(u => URL.revokeObjectURL(u));
+      activeObjectUrls = [];
+    }
+
+    function updateStatus(loaded, total) {
+      if (localPreviewItems) {
+        statusBadge.innerHTML = `<span class="dot"></span> โหมดพรีวิวจากเครื่อง (ยังไม่ขึ้นเว็บ)`;
+        return;
+      }
+      if (total > 0 && loaded < total) {
+        statusBadge.innerHTML = `<span class="dot warn"></span> ขาดไฟล์ ${total - loaded}/${total}`;
+      } else {
+        statusBadge.innerHTML = `<span class="dot"></span> พร้อมแชร์`;
+      }
+    }
+
     function render() {
       const pack = PACKS[Number(packSelect.value || 0)];
       packTitle.textContent = pack.name;
-      packCount.textContent = `${pack.items.length} ไฟล์ที่ตั้งค่าไว้`;
       zipBtn.href = pack.zip;
-
       grid.innerHTML = "";
-      pack.items.forEach(item => {
-        const url = `${pack.dir}/${item.file}`;
+
+      const items = localPreviewItems || pack.items.map(it => ({
+        file: it.file,
+        text: it.text,
+        url: `${pack.dir}/${it.file}`,
+        isLocal: false
+      }));
+
+      let loadedCount = 0;
+      let settledCount = 0;
+      packCount.textContent = `กำลังตรวจ ${items.length} ไฟล์...`;
+
+      items.forEach(item => {
         const card = document.createElement("div");
         card.className = "tile";
-        card.innerHTML = `
-          <div class="thumb ${currentBg}">
-            <img src="${url}" alt="${item.text}" loading="lazy" />
-          </div>
-          <div class="label" title="${item.text}">${item.text}</div>
-          <a class="dl" href="${url}" download="${item.file}">ดาวน์โหลด PNG</a>
-        `;
+
+        const thumb = document.createElement("div");
+        thumb.className = `thumb ${currentBg}`;
+
+        const img = document.createElement("img");
+        img.alt = item.text;
+        img.loading = "lazy";
+
+        const dl = document.createElement("a");
+        dl.className = "dl";
+        dl.href = item.url;
+        dl.download = item.file;
+        dl.textContent = "ดาวน์โหลด PNG";
+
+        img.addEventListener("load", () => {
+          loadedCount += 1;
+          settledCount += 1;
+          packCount.textContent = localPreviewItems
+            ? `พรีวิว ${items.length} ไฟล์จากเครื่อง`
+            : `ขึ้นแล้ว ${loadedCount}/${items.length} ไฟล์`;
+          updateStatus(loadedCount, items.length);
+        });
+
+        img.addEventListener("error", () => {
+          settledCount += 1;
+          card.classList.add("missing");
+          thumb.innerHTML = `<div class="missing-note">ไม่พบไฟล์<br>${item.file}</div>`;
+          dl.classList.add("disabled");
+          dl.removeAttribute("href");
+          packCount.textContent = `ขึ้นแล้ว ${loadedCount}/${items.length} ไฟล์`;
+          updateStatus(loadedCount, items.length);
+        });
+
+        img.src = item.url;
+        thumb.appendChild(img);
+
+        const label = document.createElement("div");
+        label.className = "label";
+        label.title = `${item.text} (${item.file})`;
+        label.textContent = item.text;
+
+        card.append(thumb, label, dl);
         grid.appendChild(card);
       });
+
+      if (items.length === 0) {
+        packCount.textContent = "0 ไฟล์";
+        updateStatus(0, 0);
+      } else if (settledCount === 0) {
+        updateStatus(0, items.length);
+      }
     }
+
+    function handleFilesSelected(fileList) {
+      const pngs = Array.from(fileList || [])
+        .filter(f => f.type === "image/png" || f.name.toLowerCase().endsWith(".png"))
+        .sort((a, b) => a.name.localeCompare(b.name, "th"));
+      if (!pngs.length) return;
+
+      revokeLocalUrls();
+      localPreviewItems = pngs.map(f => {
+        const url = URL.createObjectURL(f);
+        activeObjectUrls.push(url);
+        return {
+          file: f.name,
+          text: f.name.replace(/\.png$/i, ""),
+          url,
+          isLocal: true
+        };
+      });
+      clearPreviewBtn.style.display = "inline-flex";
+      render();
+    }
+
+    fileInput.addEventListener("change", e => handleFilesSelected(e.target.files));
+    dirInput.addEventListener("change", e => handleFilesSelected(e.target.files));
+
+    clearPreviewBtn.addEventListener("click", () => {
+      revokeLocalUrls();
+      localPreviewItems = null;
+      fileInput.value = "";
+      dirInput.value = "";
+      clearPreviewBtn.style.display = "none";
+      render();
+    });
 
     document.querySelectorAll(".seg button").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -236,7 +361,10 @@
       });
     });
 
-    packSelect.addEventListener("change", render);
+    packSelect.addEventListener("change", () => {
+      if (!localPreviewItems) render();
+    });
+
     render();
   </script>
 </body>
