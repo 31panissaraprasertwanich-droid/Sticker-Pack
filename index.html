@@ -3,87 +3,97 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>THEO Sticker Pack — ดาวน์โหลดสติกเกอร์</title>
+  <title>THEO Stickers — คลังสติกเกอร์การ์ตูน</title>
   <style>
     :root {
-      --bg: #f6f7f9;
-      --card: #ffffff;
-      --text: #14171c;
-      --muted: #5c6573;
-      --line: #e3e7ee;
-      --accent: #14171c;
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --ink: #111318;
+      --muted: #5f6775;
+      --line: #e4e8ef;
+      --accent: #111318;
       --ok: #16a34a;
-      --warn: #dc2626;
+      --danger: #dc2626;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Noto Sans Thai", sans-serif;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
     }
     header {
-      position: sticky; top: 0; z-index: 10;
+      position: sticky; top: 0; z-index: 20;
       background: rgba(255,255,255,0.94);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
       padding: 14px 20px;
     }
-    .wrap { max-width: 1080px; margin: 0 auto; }
-    .top {
-      display: flex; flex-wrap: wrap; gap: 12px;
-      align-items: center; justify-content: space-between;
-    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
     h1 { margin: 0; font-size: 18px; font-weight: 700; }
     .sub { font-size: 13px; color: var(--muted); }
-    .controls {
-      margin-top: 12px;
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-    }
-    select, button, a.btn, label.btn {
+    .toolbar { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button, .btn, select, input[type="text"] {
       font: inherit; font-size: 13px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: var(--text);
-      padding: 8px 12px;
-      cursor: pointer;
-      text-decoration: none;
+      border-radius: 10px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--ink);
+      padding: 8px 12px; cursor: pointer; text-decoration: none;
       display: inline-flex; align-items: center; gap: 6px;
     }
-    button.primary, a.btn.primary {
-      background: var(--accent); color: #fff; border-color: var(--accent);
-    }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.danger { color: var(--danger); border-color: #fecaca; background: #fff5f5; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
     .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
     .seg button { border: 0; border-radius: 0; }
     .seg button.active { background: var(--accent); color: #fff; }
-    .dot { width: 8px; height: 8px; border-radius: 99px; background: var(--ok); display: inline-block; }
-    .dot.warn { background: var(--warn); }
+
+    .admin-panel {
+      display: none;
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    body.admin-mode .admin-panel { display: block; }
+    .dropzone {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      background: #fafbfc;
+      transition: .15s;
+    }
+    .dropzone.drag { border-color: var(--ink); background: #f1f5f9; }
+    .admin-controls {
+      margin-top: 12px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    }
+    .admin-controls label { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
 
     main { padding: 20px; }
-    .meta {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; margin-bottom: 14px;
-    }
+    .meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
       gap: 12px;
     }
-    .tile {
-      background: var(--card);
+    .card {
+      background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 10px;
       display: flex; flex-direction: column; gap: 8px;
     }
-    .tile.missing { border-color: #fecaca; }
-    .thumb {
+    .stage {
       aspect-ratio: 1 / 1;
-      border-radius: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
       display: grid; place-items: center;
       overflow: hidden;
-      border: 1px solid var(--line);
     }
     .bg-checker {
       background-color: #fff;
@@ -95,241 +105,417 @@
       background-size: 16px 16px;
       background-position: 0 0, 0 8px, 8px -8px, -8px 0;
     }
-    .bg-light { background: #ffffff; }
+    .bg-white { background: #fff; }
     .bg-dark  { background: #14171c; }
-    .thumb img { max-width: 92%; max-height: 92%; object-fit: contain; }
-    .missing-note {
-      font-size: 11px; color: var(--warn); text-align: center; padding: 8px;
-      background: #fef2f2; border-radius: 8px;
+    .stage img { width: 92%; height: 92%; object-fit: contain; }
+
+    .name-input {
+      width: 100%; padding: 6px 8px; font-size: 12px; border-radius: 8px;
+      border: 1px solid transparent; background: transparent; cursor: default;
     }
-    .label { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .dl {
-      text-align: center; font-size: 12px; padding: 6px 8px;
-      border-radius: 8px; border: 1px solid var(--line);
-      color: var(--text); text-decoration: none; background: #fafbfc;
-    }
-    .dl:hover { background: #eef1f5; }
-    .dl.disabled { opacity: 0.45; pointer-events: none; }
-    input[type="file"] { display: none; }
+    body.admin-mode .name-input { border-color: var(--line); background: #fafbfc; cursor: text; }
+
+    .actions { display: flex; gap: 6px; }
+    .actions a, .actions button { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12px; border-radius: 8px; }
+    .admin-only { display: none; }
+    body.admin-mode .admin-only { display: inline-flex; }
+    .status-dot { width: 8px; height: 8px; border-radius: 99px; background: var(--ok); display: inline-block; }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap">
-      <div class="top">
+      <div class="row">
         <div>
-          <h1>THEO Sticker Pack</h1>
-          <div class="sub">กดโหลดทีละใบหรือโหลดทั้งเซ็ต (.ZIP) — หรือพรีวิวไฟล์จากเครื่องก่อนอัปขึ้น GitHub</div>
+          <h1>THEO Stickers</h1>
+          <div class="sub">การ์ตูนเดี่ยว ๆ ไม่มีพื้นหลัง — กดโหลดไปใช้ได้จริง</div>
         </div>
-        <div id="statusBadge" class="sub"><span class="dot"></span> พร้อมแชร์</div>
+        <div class="row" style="gap:8px;">
+          <span class="sub"><span class="status-dot"></span> <span id="countText">0 ใบ</span></span>
+          <button id="adminToggleBtn" type="button">โหมดแอดมิน</button>
+        </div>
       </div>
 
-      <div class="controls">
-        <select id="packSelect" aria-label="เลือกเซ็ตสติกเกอร์"></select>
+      <div class="toolbar">
+        <select id="packFilter" aria-label="เลือกหมวด"></select>
 
-        <div class="seg" role="group" aria-label="พื้นหลังตัวอย่าง">
+        <div class="seg" role="group" aria-label="พื้นหลังเช็ก">
           <button type="button" data-bg="bg-checker" class="active">โปร่งใส</button>
-          <button type="button" data-bg="bg-light">ขาว</button>
+          <button type="button" data-bg="bg-white">ขาว</button>
           <button type="button" data-bg="bg-dark">ดำ</button>
         </div>
 
-        <label class="btn" for="fileInput">พรีวิวไฟล์รูป</label>
-        <input id="fileInput" type="file" accept="image/png,image/jpeg" multiple />
-
-        <label class="btn" for="dirInput">พรีวิวทั้งโฟลเดอร์</label>
-        <input id="dirInput" type="file" accept="image/png,image/jpeg" webkitdirectory directory multiple />
-
-        <button id="clearPreviewBtn" type="button" style="display:none;">กลับไปใช้ไฟล์บนเว็บ</button>
-        <a id="zipBtn" class="btn primary" href="#" download>ดาวน์โหลดทั้งเซ็ต (.ZIP)</a>
+        <button id="downloadZipBtn" class="primary" type="button">ดาวน์โหลดทั้งเซ็ต (.ZIP)</button>
+        <button id="exportJsonBtn" class="admin-only" type="button">Export ชุด (.JSON)</button>
+        <label class="btn admin-only" for="importJsonInput">Import ชุด</label>
+        <input id="importJsonInput" type="file" accept="application/json" hidden />
       </div>
+
+      <section class="admin-panel" aria-label="แผงแอดมิน">
+        <div id="dropzone" class="dropzone">
+          <div style="font-weight:600; margin-bottom:6px;">นำเข้าสติกเกอร์ (ลากไฟล์มาวาง หรือเลือกหลายไฟล์)</div>
+          <div class="sub" style="margin-bottom:10px;">ระบบจะตัดพื้นหลังรอบนอก + ครอปชิดการ์ตูนเดี่ยว ๆ เป็น PNG อัตโนมัติ</div>
+          <label class="btn primary" for="uploadInput">เลือกไฟล์รูป</label>
+          <input id="uploadInput" type="file" accept="image/*" multiple hidden />
+        </div>
+
+        <div class="admin-controls">
+          <label>หมวดที่นำเข้า:
+            <select id="targetPack">
+              <option value="การ์ตูนเดี่ยว">การ์ตูนเดี่ยว</option>
+              <option value="หัวหน้าแม่บ้าน">หัวหน้าแม่บ้าน</option>
+              <option value="คู่หู 3D">คู่หู 3D</option>
+              <option value="ครอบครัว">ครอบครัว</option>
+            </select>
+          </label>
+          <label>ความไวตัดขอบ:
+            <input id="tolRange" type="range" min="10" max="90" value="38" />
+            <span id="tolVal">38</span>
+          </label>
+          <label>ขอบเผื่อ (px):
+            <input id="padRange" type="range" min="0" max="60" value="24" />
+            <span id="padVal">24</span>
+          </label>
+          <button id="clearAllBtn" class="danger" type="button">ล้างทั้งหมด</button>
+        </div>
+      </section>
     </div>
   </header>
 
   <main>
     <div class="wrap">
-      <div class="meta">
-        <div id="packTitle" style="font-weight:600;"></div>
-        <div id="packCount" class="sub"></div>
-      </div>
       <div id="grid" class="grid"></div>
     </div>
   </main>
 
   <script>
-    const lineAlbum16 = Array.from({ length: 16 }, (_, i) => ({
-      file: `LINE_ALBUM_Stickers 01_261225_${i + 1}.jpg`,
-      text: `ใบที่ ${i + 1}`
-    }));
+    const ADMIN_PIN = "2026";
+    const DB_NAME = "theo_sticker_db";
+    const STORE_NAME = "stickers";
 
-    const PACKS = [
-      {
-        id: "housekeeper",
-        name: "หัวหน้าแม่บ้าน พร้อมดูแล (16 ใบ)",
-        dir: "stickers/housekeeper",
-        zip: "stickers/housekeeper/pack.zip",
-        items: lineAlbum16
-      },
-      {
-        id: "duo3d",
-        name: "คู่หูตัวป่วน 3D ปั้นดินน้ำมัน (16 ใบ)",
-        dir: "stickers/duo3d",
-        zip: "stickers/duo3d/pack.zip",
-        items: lineAlbum16
-      },
-      {
-        id: "family",
-        name: "ครอบครัวสายฮา (16 ใบ)",
-        dir: "stickers/family",
-        zip: "stickers/family/pack.zip",
-        items: lineAlbum16
-      }
-    ];
-
-    const packSelect = document.getElementById("packSelect");
-    const grid = document.getElementById("grid");
-    const zipBtn = document.getElementById("zipBtn");
-    const packTitle = document.getElementById("packTitle");
-    const packCount = document.getElementById("packCount");
-    const statusBadge = document.getElementById("statusBadge");
-    const fileInput = document.getElementById("fileInput");
-    const dirInput = document.getElementById("dirInput");
-    const clearPreviewBtn = document.getElementById("clearPreviewBtn");
-
+    let isAdmin = false;
     let currentBg = "bg-checker";
-    let localPreviewItems = null;
-    let activeObjectUrls = [];
+    let items = [];
 
-    PACKS.forEach((p, idx) => {
-      const opt = document.createElement("option");
-      opt.value = idx;
-      opt.textContent = p.name;
-      packSelect.appendChild(opt);
-    });
+    const grid = document.getElementById("grid");
+    const countText = document.getElementById("countText");
+    const packFilter = document.getElementById("packFilter");
+    const targetPack = document.getElementById("targetPack");
+    const tolRange = document.getElementById("tolRange");
+    const padRange = document.getElementById("padRange");
+    const tolVal = document.getElementById("tolVal");
+    const padVal = document.getElementById("padVal");
 
-    function revokeLocalUrls() {
-      activeObjectUrls.forEach(u => URL.revokeObjectURL(u));
-      activeObjectUrls = [];
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
     }
 
-    function updateStatus(loaded, total) {
-      if (localPreviewItems) {
-        statusBadge.innerHTML = `<span class="dot"></span> โหมดพรีวิวจากเครื่อง (ยังไม่ขึ้นเว็บ)`;
-        return;
+    async function loadAll() {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function putItem(item) {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function deleteItem(id) {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function clearDb() {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function fileToImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    // ตัดพื้นหลังรอบนอก (รองรับทั้งขอบขาว/สว่าง และขอบดำ) + ครอปชิดการ์ตูนเดี่ยว ๆ
+    function autoCutoutPng(img, tol = 38, pad = 24, outSize = 512) {
+      const srcCanvas = document.createElement("canvas");
+      srcCanvas.width = img.naturalWidth;
+      srcCanvas.height = img.naturalHeight;
+      const sctx = srcCanvas.getContext("2d");
+      sctx.drawImage(img, 0, 0);
+      const data = sctx.getImageData(0, 0, srcCanvas.width, srcCanvas.height);
+      const px = data.data;
+      const w = srcCanvas.width, h = srcCanvas.height;
+
+      const corners = [
+        [0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]
+      ].map(([x, y]) => {
+        const i = (y * w + x) * 4;
+        return [px[i], px[i + 1], px[i + 2]];
+      });
+      const bg = [0, 1, 2].map(c => corners.reduce((s, v) => s + v[c], 0) / 4);
+
+      const dist = (i) => Math.hypot(px[i] - bg[0], px[i + 1] - bg[1], px[i + 2] - bg[2]);
+      const visited = new Uint8Array(w * h);
+      const q = [];
+
+      for (let x = 0; x < w; x++) { q.push(x, (h - 1) * w + x); }
+      for (let y = 0; y < h; y++) { q.push(y * w, y * w + (w - 1)); }
+
+      let head = 0;
+      while (head < q.length) {
+        const pos = q[head++];
+        if (pos < 0 || pos >= w * h || visited[pos]) continue;
+        visited[pos] = 1;
+        const idx = pos * 4;
+        if (px[idx + 3] > 10 && dist(idx) <= tol) {
+          px[idx + 3] = 0;
+          const x = pos % w, y = (pos - x) / w;
+          if (x > 0) q.push(pos - 1);
+          if (x < w - 1) q.push(pos + 1);
+          if (y > 0) q.push(pos - w);
+          if (y < h - 1) q.push(pos + w);
+        }
       }
-      if (total > 0 && loaded < total) {
-        statusBadge.innerHTML = `<span class="dot warn"></span> ขาดไฟล์ ${total - loaded}/${total}`;
+      sctx.putImageData(data, 0, 0);
+
+      // หา bounding box ของตัวละคร
+      let minX = w, minY = h, maxX = -1, maxY = -1;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (px[(y * w + x) * 4 + 3] > 15) {
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      const out = document.createElement("canvas");
+      out.width = outSize;
+      out.height = outSize;
+      const octx = out.getContext("2d");
+
+      if (maxX >= minX && maxY >= minY) {
+        const cw = maxX - minX + 1;
+        const ch = maxY - minY + 1;
+        const scale = Math.min((outSize - pad * 2) / cw, (outSize - pad * 2) / ch);
+        const dw = Math.max(1, Math.round(cw * scale));
+        const dh = Math.max(1, Math.round(ch * scale));
+        const dx = Math.round((outSize - dw) / 2);
+        const dy = Math.round((outSize - dh) / 2);
+        octx.drawImage(srcCanvas, minX, minY, cw, ch, dx, dy, dw, dh);
       } else {
-        statusBadge.innerHTML = `<span class="dot"></span> พร้อมแชร์`;
+        octx.drawImage(srcCanvas, 0, 0, outSize, outSize);
       }
+      return out.toDataURL("image/png");
+    }
+
+    function refreshPacksFilter() {
+      const prev = packFilter.value || "ทั้งหมด";
+      const packs = ["ทั้งหมด", ...new Set(items.map(i => i.pack))];
+      packFilter.innerHTML = packs.map(p => `<option value="${p}">${p}</option>`).join("");
+      packFilter.value = packs.includes(prev) ? prev : "ทั้งหมด";
     }
 
     function render() {
-      const pack = PACKS[Number(packSelect.value || 0)];
-      packTitle.textContent = pack.name;
-      zipBtn.href = pack.zip;
+      refreshPacksFilter();
+      const filter = packFilter.value || "ทั้งหมด";
+      const list = filter === "ทั้งหมด" ? items : items.filter(i => i.pack === filter);
+      countText.textContent = `${list.length} ใบ`;
+
       grid.innerHTML = "";
-
-      const items = localPreviewItems || pack.items.map(it => ({
-        file: it.file,
-        text: it.text,
-        url: `${pack.dir}/${encodeURIComponent(it.file)}`
-      }));
-
-      let loadedCount = 0;
-      packCount.textContent = `กำลังตรวจ ${items.length} ไฟล์...`;
-
-      items.forEach(item => {
+      list.forEach(item => {
         const card = document.createElement("div");
-        card.className = "tile";
+        card.className = "card";
 
-        const thumb = document.createElement("div");
-        thumb.className = `thumb ${currentBg}`;
-
+        const stage = document.createElement("div");
+        stage.className = `stage ${currentBg}`;
         const img = document.createElement("img");
-        img.alt = item.text;
-        img.loading = "lazy";
+        img.src = item.dataUrl;
+        img.alt = item.name;
+        stage.appendChild(img);
+
+        const input = document.createElement("input");
+        input.className = "name-input";
+        input.value = item.name;
+        input.readOnly = !isAdmin;
+        input.addEventListener("change", async () => {
+          item.name = input.value.trim() || item.name;
+          await putItem(item);
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
 
         const dl = document.createElement("a");
-        dl.className = "dl";
-        dl.href = item.url;
-        dl.download = item.file;
-        dl.textContent = "ดาวน์โหลดไฟล์";
+        dl.className = "btn";
+        dl.href = item.dataUrl;
+        dl.download = `${item.name}.png`;
+        dl.textContent = "โหลด PNG";
 
-        img.addEventListener("load", () => {
-          loadedCount += 1;
-          packCount.textContent = localPreviewItems
-            ? `พรีวิว ${items.length} ไฟล์จากเครื่อง`
-            : `ขึ้นแล้ว ${loadedCount}/${items.length} ไฟล์`;
-          updateStatus(loadedCount, items.length);
+        const del = document.createElement("button");
+        del.className = "danger admin-only";
+        del.type = "button";
+        del.textContent = "ลบ";
+        del.addEventListener("click", async () => {
+          await deleteItem(item.id);
+          items = items.filter(x => x.id !== item.id);
+          render();
         });
 
-        img.addEventListener("error", () => {
-          card.classList.add("missing");
-          thumb.innerHTML = `<div class="missing-note">ไม่พบไฟล์<br>${item.file}</div>`;
-          dl.classList.add("disabled");
-          dl.removeAttribute("href");
-          packCount.textContent = `ขึ้นแล้ว ${loadedCount}/${items.length} ไฟล์`;
-          updateStatus(loadedCount, items.length);
-        });
-
-        img.src = item.url;
-        thumb.appendChild(img);
-
-        const label = document.createElement("div");
-        label.className = "label";
-        label.title = `${item.text} (${item.file})`;
-        label.textContent = item.text;
-
-        card.append(thumb, label, dl);
+        actions.append(dl, del);
+        card.append(stage, input, actions);
         grid.appendChild(card);
       });
     }
 
-    function handleFilesSelected(fileList) {
-      const imgs = Array.from(fileList || [])
-        .filter(f => /\.(png|jpe?g)$/i.test(f.name))
-        .sort((a, b) => a.name.localeCompare(b.name, "th", { numeric: true }));
-      if (!imgs.length) return;
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith("image/"));
+      if (!files.length) return;
+      const tol = Number(tolRange.value);
+      const pad = Number(padRange.value);
 
-      revokeLocalUrls();
-      localPreviewItems = imgs.map(f => {
-        const url = URL.createObjectURL(f);
-        activeObjectUrls.push(url);
-        return { file: f.name, text: f.name, url };
-      });
-      clearPreviewBtn.style.display = "inline-flex";
+      for (const f of files) {
+        const img = await fileToImage(f);
+        const dataUrl = autoCutoutPng(img, tol, pad, 512);
+        const item = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          name: f.name.replace(/\.[^.]+$/, ""),
+          pack: targetPack.value,
+          dataUrl
+        };
+        await putItem(item);
+        items.unshift(item);
+      }
       render();
     }
 
-    fileInput.addEventListener("change", e => handleFilesSelected(e.target.files));
-    dirInput.addEventListener("change", e => handleFilesSelected(e.target.files));
-
-    clearPreviewBtn.addEventListener("click", () => {
-      revokeLocalUrls();
-      localPreviewItems = null;
-      fileInput.value = "";
-      dirInput.value = "";
-      clearPreviewBtn.style.display = "none";
+    document.getElementById("adminToggleBtn").addEventListener("click", () => {
+      if (!isAdmin) {
+        const pin = prompt("ใส่รหัสแอดมิน (เริ่มต้น: 2026)");
+        if (pin !== ADMIN_PIN) return;
+      }
+      isAdmin = !isAdmin;
+      document.body.classList.toggle("admin-mode", isAdmin);
+      document.getElementById("adminToggleBtn").textContent = isAdmin ? "ออกจากแอดมิน" : "โหมดแอดมิน";
       render();
     });
+
+    const dropzone = document.getElementById("dropzone");
+    const uploadInput = document.getElementById("uploadInput");
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("drag"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
+    dropzone.addEventListener("drop", e => { e.preventDefault(); dropzone.classList.remove("drag"); handleFiles(e.dataTransfer.files); });
+    uploadInput.addEventListener("change", e => handleFiles(e.target.files));
+
+    tolRange.addEventListener("input", () => tolVal.textContent = tolRange.value);
+    padRange.addEventListener("input", () => padVal.textContent = padRange.value);
+    packFilter.addEventListener("change", render);
 
     document.querySelectorAll(".seg button").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".seg button").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         currentBg = btn.dataset.bg;
-        document.querySelectorAll(".thumb").forEach(el => {
-          el.classList.remove("bg-checker", "bg-light", "bg-dark");
-          el.classList.add(currentBg);
+        document.querySelectorAll(".stage").forEach(s => {
+          s.classList.remove("bg-checker", "bg-white", "bg-dark");
+          s.classList.add(currentBg);
         });
       });
     });
 
-    packSelect.addEventListener("change", () => {
-      if (!localPreviewItems) render();
+    document.getElementById("clearAllBtn").addEventListener("click", async () => {
+      if (!confirm("ลบสติกเกอร์ทั้งหมดในเครื่องใช่ไหม?")) return;
+      await clearDb();
+      items = [];
+      render();
     });
 
-    render();
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "theo-stickers-pack.json";
+      a.click();
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", async e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const imported = JSON.parse(await f.text());
+      if (!Array.isArray(imported)) return;
+      for (const it of imported) {
+        if (it?.id && it?.dataUrl) await putItem(it);
+      }
+      items = await loadAll();
+      render();
+    });
+
+    document.getElementById("downloadZipBtn").addEventListener("click", async () => {
+      const filter = packFilter.value || "ทั้งหมด";
+      const list = filter === "ทั้งหมด" ? items : items.filter(i => i.pack === filter);
+      if (!list.length) return;
+
+      if (!window.JSZip) {
+        await new Promise((res, rej) => {
+          const s = document.createElement("script");
+          s.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+          s.onload = res; s.onerror = rej;
+          document.head.appendChild(s);
+        });
+      }
+      const zip = new JSZip();
+      for (const it of list) {
+        const base64 = it.dataUrl.split(",")[1];
+        zip.file(`${it.name || it.id}.png`, base64, { base64: true });
+      }
+      const blob = await zip.generateAsync({ type: "blob" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${filter}-stickers.zip`;
+      a.click();
+    });
+
+    (async () => {
+      items = await loadAll();
+      render();
+    })();
   </script>
 </body>
 </html>
