@@ -2,210 +2,564 @@
 <html lang="th">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>THEO Stickers — คลังสติกเกอร์การ์ตูน</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Thai"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.02)',
+            'soft-hover': '0 14px 32px -6px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04)',
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    :root {
-      --bg: #f5f6f8;
-      --surface: #ffffff;
-      --ink: #111318;
-      --muted: #5f6775;
-      --line: #e4e8ef;
-      --accent: #111318;
-      --ok: #16a34a;
-      --danger: #dc2626;
+    /* Refined Checkerboard for transparent stage */
+    .bg-checker {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #f1f3f6 25%, transparent 25%),
+        linear-gradient(-45deg, #f1f3f6 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #f1f3f6 75%),
+        linear-gradient(-45deg, transparent 75%, #f1f3f6 75%);
+      background-size: 14px 14px;
+      background-position: 0 0, 0 7px, 7px -7px, -7px 0;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Noto Sans Thai", sans-serif;
-      background: var(--bg);
-      color: var(--ink);
+    .bg-white-stage {
+      background-color: #ffffff;
     }
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(255,255,255,0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--line);
-      padding: 14px 20px;
+    .bg-dark-stage {
+      background-color: #111318;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-    h1 { margin: 0; font-size: 18px; font-weight: 700; }
-    .sub { font-size: 13px; color: var(--muted); }
-    .toolbar { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    button, .btn, select, input[type="text"] {
-      font: inherit; font-size: 13px;
-      border-radius: 10px; border: 1px solid var(--line);
-      background: var(--surface); color: var(--ink);
-      padding: 8px 12px; cursor: pointer; text-decoration: none;
-      display: inline-flex; align-items: center; gap: 6px;
+    /* Subtle ambient top glow */
+    .ambient-glow {
+      background:
+        radial-gradient(60% 420px at 50% -100px, rgba(99, 102, 241, 0.09), transparent 70%),
+        radial-gradient(40% 340px at 80% -80px, rgba(236, 72, 153, 0.06), transparent 70%),
+        radial-gradient(40% 340px at 20% -80px, rgba(16, 185, 129, 0.06), transparent 70%),
+        #F7F8FA;
     }
-    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    button.danger { color: var(--danger); border-color: #fecaca; background: #fff5f5; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-    .seg button { border: 0; border-radius: 0; }
-    .seg button.active { background: var(--accent); color: #fff; }
-
+    /* Sleek range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      background: #0f172a;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    /* Hide scrollbar for horizontal chip bar on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Sticker image die-cut lift */
+    .sticker-img {
+      filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.09));
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+    }
+    .sticker-card:hover .sticker-img {
+      transform: scale(1.06) translateY(-3px);
+      filter: drop-shadow(0 12px 16px rgba(15, 23, 42, 0.13));
+    }
+    /* Admin visibility */
+    .admin-only {
+      display: none !important;
+    }
+    body.admin-mode .admin-only {
+      display: inline-flex !important;
+    }
+    .admin-block {
+      display: none;
+    }
+    body.admin-mode .admin-block {
+      display: block;
+    }
     .admin-panel {
       display: none;
-      margin-top: 16px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 16px;
     }
-    body.admin-mode .admin-panel { display: block; }
-    .dropzone {
-      border: 1.5px dashed #cbd5e1;
-      border-radius: 14px;
-      padding: 20px;
-      text-align: center;
-      background: #fafbfc;
-      transition: .15s;
+    body.admin-mode .admin-panel {
+      display: block;
+      animation: slideDown 0.22s ease-out;
     }
-    .dropzone.drag { border-color: var(--ink); background: #f1f5f9; }
-    .admin-controls {
-      margin-top: 12px;
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .admin-controls label { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
-
-    main { padding: 20px; }
-    .meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 12px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 10px;
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .stage {
-      aspect-ratio: 1 / 1;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      display: grid; place-items: center;
-      overflow: hidden;
-    }
-    .bg-checker {
-      background-color: #fff;
-      background-image:
-        linear-gradient(45deg, #eceff4 25%, transparent 25%),
-        linear-gradient(-45deg, #eceff4 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #eceff4 75%),
-        linear-gradient(-45deg, transparent 75%, #eceff4 75%);
-      background-size: 16px 16px;
-      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-    }
-    .bg-white { background: #fff; }
-    .bg-dark  { background: #14171c; }
-    .stage img { width: 92%; height: 92%; object-fit: contain; }
-
-    .name-input {
-      width: 100%; padding: 6px 8px; font-size: 12px; border-radius: 8px;
-      border: 1px solid transparent; background: transparent; cursor: default;
-    }
-    body.admin-mode .name-input { border-color: var(--line); background: #fafbfc; cursor: text; }
-
-    .actions { display: flex; gap: 6px; }
-    .actions a, .actions button { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12px; border-radius: 8px; }
-    .admin-only { display: none; }
-    body.admin-mode .admin-only { display: inline-flex; }
-    .status-dot { width: 8px; height: 8px; border-radius: 99px; background: var(--ok); display: inline-block; }
   </style>
 </head>
-<body>
-  <header>
-    <div class="wrap">
-      <div class="row">
-        <div>
-          <h1>THEO Stickers</h1>
-          <div class="sub">การ์ตูนเดี่ยว ๆ ไม่มีพื้นหลัง — กดโหลดไปใช้ได้จริง</div>
+<body class="ambient-glow text-slate-900 min-h-screen antialiased selection:bg-slate-900 selection:text-white">
+
+  <!-- Glassmorphism Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#EAECEF]/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <!-- Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand & Traffic-Light Status Badge -->
+        <div class="flex items-center gap-3">
+          <div class="h-10 w-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-sm relative shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <!-- Traffic-Light Status Dot -->
+            <span class="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
+              <span id="statusPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span id="statusCore" class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-white"></span>
+            </span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-none">THEO Stickers</h1>
+              <span id="statusLabel" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                พร้อมใช้งาน
+              </span>
+            </div>
+            <p class="text-[12px] text-slate-500 mt-0.5">คลังสติกเกอร์การ์ตูนเดี่ยว ๆ ไม่มีพื้นหลัง</p>
+          </div>
         </div>
-        <div class="row" style="gap:8px;">
-          <span class="sub"><span class="status-dot"></span> <span id="countText">0 ใบ</span></span>
-          <button id="adminToggleBtn" type="button">โหมดแอดมิน</button>
+
+        <!-- Right Actions -->
+        <div class="flex items-center gap-2">
+          <!-- Segmented Control Pill: Preview Background -->
+          <div class="hidden md:inline-flex p-1 rounded-full bg-slate-100/90 border border-[#EAECEF]" role="group" aria-label="พื้นหลังตัวอย่าง">
+            <button type="button" data-bg="bg-checker" class="bg-seg-btn px-3 py-1 text-xs font-medium rounded-full transition bg-white text-slate-900 shadow-xs cursor-pointer">
+              โปร่งใส
+            </button>
+            <button type="button" data-bg="bg-white-stage" class="bg-seg-btn px-3 py-1 text-xs font-medium rounded-full transition text-slate-500 hover:text-slate-900 cursor-pointer">
+              ขาว
+            </button>
+            <button type="button" data-bg="bg-dark-stage" class="bg-seg-btn px-3 py-1 text-xs font-medium rounded-full transition text-slate-500 hover:text-slate-900 cursor-pointer">
+              ดำ
+            </button>
+          </div>
+
+          <!-- Copy Shareable Link -->
+          <button id="copyLinkBtn" type="button" title="คัดลอกลิงก์ตรงของหมวดนี้" class="px-3 py-2 text-xs font-medium rounded-full border border-[#EAECEF] bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer inline-flex items-center gap-1.5 shadow-xs">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+            </svg>
+            <span class="hidden lg:inline">คัดลอกลิงก์</span>
+          </button>
+
+          <!-- Admin Toggle -->
+          <button id="adminToggleBtn" type="button" class="px-3.5 py-2 text-xs font-medium rounded-full border border-[#EAECEF] bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer inline-flex items-center gap-1.5 shadow-xs">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <span id="adminToggleLabel">โหมดแอดมิน</span>
+          </button>
+
+          <!-- Prominent Primary Pill: Download ZIP -->
+          <button id="downloadZipBtn" type="button" class="px-4 py-2 text-xs font-semibold rounded-full bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white transition cursor-pointer inline-flex items-center gap-1.5 shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            <span id="zipBtnLabel" class="hidden sm:inline">ดาวน์โหลดทั้งเซ็ต</span>
+            <span>(.ZIP)</span>
+          </button>
         </div>
       </div>
 
-      <div class="toolbar">
-        <select id="packFilter" aria-label="เลือกหมวด"></select>
-
-        <div class="seg" role="group" aria-label="พื้นหลังเช็ก">
-          <button type="button" data-bg="bg-checker" class="active">โปร่งใส</button>
-          <button type="button" data-bg="bg-white">ขาว</button>
-          <button type="button" data-bg="bg-dark">ดำ</button>
+      <!-- Second Row: Pill-Shaped Category Filter Chips + Search Bar -->
+      <div class="mt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div id="categoryChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <!-- Rendered dynamically with live count badges -->
         </div>
 
-        <button id="downloadZipBtn" class="primary" type="button">ดาวน์โหลดทั้งเซ็ต (.ZIP)</button>
-        <button id="exportJsonBtn" class="admin-only" type="button">Export ชุด (.JSON)</button>
-        <label class="btn admin-only" for="importJsonInput">Import ชุด</label>
-        <input id="importJsonInput" type="file" accept="application/json" hidden />
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Search Bar -->
+          <div class="relative flex-1 sm:w-52">
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+            </svg>
+            <input id="searchInput" type="search" placeholder="ค้นหาชื่อสติกเกอร์..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-full border border-[#EAECEF] bg-white/90 focus:bg-white text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 transition" />
+          </div>
+          <span id="countText" class="hidden sm:inline-block text-xs font-medium text-slate-400 shrink-0 min-w-[44px] text-right">0 ใบ</span>
+        </div>
       </div>
 
-      <section class="admin-panel" aria-label="แผงแอดมิน">
-        <div id="dropzone" class="dropzone">
-          <div style="font-weight:600; margin-bottom:6px;">นำเข้าสติกเกอร์ (ลากไฟล์มาวาง หรือเลือกหลายไฟล์)</div>
-          <div class="sub" style="margin-bottom:10px;">ระบบจะตัดพื้นหลังรอบนอก + ครอปชิดการ์ตูนเดี่ยว ๆ เป็น PNG อัตโนมัติ</div>
-          <label class="btn primary" for="uploadInput">เลือกไฟล์รูป</label>
-          <input id="uploadInput" type="file" accept="image/*" multiple hidden />
+      <!-- Mobile Background Switcher + Selection Bar -->
+      <div class="mt-2.5 flex md:hidden items-center justify-between gap-2">
+        <div class="inline-flex p-0.5 rounded-full bg-slate-100/90 border border-[#EAECEF]" role="group" aria-label="พื้นหลังตัวอย่างมือถือ">
+          <button type="button" data-bg="bg-checker" class="bg-seg-btn px-3 py-1 text-[11px] font-medium rounded-full transition bg-white text-slate-900 shadow-xs cursor-pointer">
+            โปร่งใส
+          </button>
+          <button type="button" data-bg="bg-white-stage" class="bg-seg-btn px-3 py-1 text-[11px] font-medium rounded-full transition text-slate-500 hover:text-slate-900 cursor-pointer">
+            ขาว
+          </button>
+          <button type="button" data-bg="bg-dark-stage" class="bg-seg-btn px-3 py-1 text-[11px] font-medium rounded-full transition text-slate-500 hover:text-slate-900 cursor-pointer">
+            ดำ
+          </button>
         </div>
+        <span id="countTextMobile" class="text-[11px] font-medium text-slate-400">0 ใบ</span>
+      </div>
 
-        <div class="admin-controls">
-          <label>หมวดที่นำเข้า:
-            <select id="targetPack">
-              <option value="การ์ตูนเดี่ยว">การ์ตูนเดี่ยว</option>
-              <option value="หัวหน้าแม่บ้าน">หัวหน้าแม่บ้าน</option>
-              <option value="คู่หู 3D">คู่หู 3D</option>
-              <option value="ครอบครัว">ครอบครัว</option>
-            </select>
-          </label>
-          <label>ความไวตัดขอบ:
-            <input id="tolRange" type="range" min="10" max="90" value="38" />
-            <span id="tolVal">38</span>
-          </label>
-          <label>ขอบเผื่อ (px):
-            <input id="padRange" type="range" min="0" max="60" value="24" />
-            <span id="padVal">24</span>
-          </label>
-          <button id="clearAllBtn" class="danger" type="button">ล้างทั้งหมด</button>
+      <!-- Minimalist Admin Studio Panel (Revealed only in Admin Mode) -->
+      <section class="admin-panel mt-4 pt-4 border-t border-[#EAECEF]">
+        <div class="bg-[#F9FAFB] border border-[#EAECEF] rounded-2xl p-4 sm:p-5 space-y-5">
+          <!-- Panel Header & Data Actions -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Admin Studio — จัดการหมวดหมู่และนำเข้าสติกเกอร์</h2>
+              <p class="text-xs text-slate-500 mt-0.5">ลากรูปสติกเกอร์ลงด้านล่าง ระบบจะลบพื้นหลังรอบนอก (Flood-fill) และครอปชิดตัวการ์ตูนเป็น 512×512 PNG</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="exportJsonBtn" type="button" class="px-3 py-1.5 text-xs font-medium rounded-full border border-[#EAECEF] bg-white hover:bg-slate-50 text-slate-700 cursor-pointer transition">
+                Export JSON
+              </button>
+              <label for="importJsonInput" class="px-3 py-1.5 text-xs font-medium rounded-full border border-[#EAECEF] bg-white hover:bg-slate-50 text-slate-700 cursor-pointer transition">
+                Import JSON
+              </label>
+              <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+              <button id="resetDemoBtn" type="button" class="px-3 py-1.5 text-xs font-medium rounded-full border border-amber-200/80 bg-amber-50 hover:bg-amber-100 text-amber-800 cursor-pointer transition">
+                รีเซ็ตตัวอย่าง
+              </button>
+              <button id="clearAllBtn" type="button" class="px-3 py-1.5 text-xs font-medium rounded-full border border-red-200/80 bg-red-50 hover:bg-red-100 text-red-700 cursor-pointer transition">
+                ล้างทั้งหมด
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Category Management Section -->
+          <div class="bg-white border border-[#EAECEF] rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-bold text-slate-900">จัดการหมวดหมู่ (Manage Categories)</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">เพิ่มหมวดใหม่หรือลบหมวดที่สร้างเองได้ (หากลบหมวดที่มีรูป ระบบจะย้ายไปไว้ที่ "การ์ตูนเดี่ยว" ให้อัตโนมัติ)</p>
+              </div>
+              <div class="flex items-center gap-2 w-full sm:w-auto">
+                <input id="newCategoryInput" type="text" maxlength="24" placeholder="ชื่อหมวดใหม่ เช่น สายอ้อน, วันหยุด" class="flex-1 sm:w-56 px-3 py-1.5 text-xs rounded-full border border-[#EAECEF] bg-slate-50 focus:bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+                <button id="addCategoryBtn" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-full bg-slate-900 hover:bg-slate-800 text-white cursor-pointer transition shrink-0">
+                  + เพิ่มหมวด
+                </button>
+              </div>
+            </div>
+            <div id="adminCategoryList" class="flex flex-wrap items-center gap-1.5 pt-1">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Elegant Dashed Drag-and-Drop Zone -->
+          <div id="dropzone" class="border-2 border-dashed border-slate-200 hover:border-slate-400 rounded-2xl p-6 text-center bg-white transition cursor-pointer">
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-11 h-11 rounded-2xl bg-slate-50 border border-[#EAECEF] flex items-center justify-center text-slate-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-slate-800">ลากไฟล์สติกเกอร์มาวางที่นี่</p>
+                <p class="text-xs text-slate-400 mt-0.5">รองรับ PNG, JPG, WebP (เลือกได้หลายไฟล์พร้อมกัน)</p>
+              </div>
+              <label for="uploadInput" class="mt-1 px-4 py-2 text-xs font-semibold rounded-full bg-slate-900 hover:bg-slate-800 text-white cursor-pointer transition">
+                เลือกไฟล์รูปจากเครื่อง
+              </label>
+              <input id="uploadInput" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" />
+            </div>
+          </div>
+
+          <!-- Sliders, Die-cut Toggle & Target Category -->
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
+            <label class="text-xs font-medium text-slate-600 flex items-center gap-2">
+              <span>หมวดที่นำเข้า</span>
+              <select id="targetPack" class="px-3 py-1.5 text-xs font-medium rounded-full border border-[#EAECEF] bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/10 cursor-pointer">
+                <!-- Populated dynamically -->
+              </select>
+            </label>
+
+            <label class="text-xs font-medium text-slate-600 flex items-center gap-2.5">
+              <span>ความไวตัดขอบ (Tolerance)</span>
+              <input id="tolRange" type="range" min="10" max="90" value="38" class="w-28" />
+              <span id="tolVal" class="font-mono text-xs font-semibold text-slate-900 w-6 text-right">38</span>
+            </label>
+
+            <label class="text-xs font-medium text-slate-600 flex items-center gap-2.5">
+              <span>ขอบเผื่อ (Padding)</span>
+              <input id="padRange" type="range" min="0" max="60" value="24" class="w-28" />
+              <span id="padVal" class="font-mono text-xs font-semibold text-slate-900 w-10 text-right">24 px</span>
+            </label>
+
+            <label class="text-xs font-medium text-slate-700 inline-flex items-center gap-2 cursor-pointer select-none">
+              <input id="dieCutToggle" type="checkbox" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900/20" checked />
+              <span>เพิ่มขอบขาว die-cut</span>
+            </label>
+          </div>
         </div>
       </section>
     </div>
   </header>
 
-  <main>
-    <div class="wrap">
-      <div id="grid" class="grid"></div>
+  <!-- Main Gallery Canvas -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Multi-select Action Bar (shows when >= 1 sticker selected) -->
+    <div id="selectionBar" class="hidden mb-4 px-4 py-2.5 rounded-2xl bg-white border border-[#EAECEF] shadow-soft flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-xs font-medium text-slate-700">
+        <span class="inline-flex items-center justify-center h-5 min-w-[20px] px-1.5 rounded-full bg-slate-900 text-white text-[11px] font-bold" id="selectedCountBadge">0</span>
+        <span>เลือกไว้แล้ว</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="selectAllVisibleBtn" type="button" class="px-3 py-1.5 text-xs font-medium rounded-full border border-[#EAECEF] bg-white hover:bg-slate-50 text-slate-700 cursor-pointer transition">
+          เลือกทั้งหมดในหน้านี้
+        </button>
+        <button id="clearSelectionBtn" type="button" class="px-3 py-1.5 text-xs font-medium rounded-full border border-[#EAECEF] bg-white hover:bg-slate-50 text-slate-700 cursor-pointer transition">
+          ยกเลิกการเลือก
+        </button>
+        <button id="downloadSelectedBtn" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-full bg-slate-900 hover:bg-slate-800 text-white cursor-pointer transition">
+          ดาวน์โหลดที่เลือก (.ZIP)
+        </button>
+      </div>
     </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-20 bg-white border border-[#EAECEF] rounded-3xl shadow-soft">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-50 border border-[#EAECEF] flex items-center justify-center text-slate-400 mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" />
+        </svg>
+      </div>
+      <p class="text-sm font-semibold text-slate-800">ไม่พบสติกเกอร์ที่ตรงเงื่อนไข</p>
+      <p class="text-xs text-slate-400 mt-1">ลองเปลี่ยนหมวดหมู่ ล้างคำค้นหา หรือเปิด "โหมดแอดมิน" (PIN: 2026) เพื่อนำเข้ารูปใหม่</p>
+    </div>
+
+    <!-- Sticker Grid (2 cols mobile, 4 cols desktop, 5 cols xl) -->
+    <div id="grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5"></div>
   </main>
 
+  <!-- Minimalist Footer -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 pt-2 text-center">
+    <p class="text-[11px] text-slate-400">THEO Stickers • บันทึกข้อมูลบนเบราว์เซอร์ของคุณด้วย IndexedDB & localStorage</p>
+  </footer>
+
+  <!-- PIN Modal -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/35 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl border border-[#EAECEF] shadow-2xl w-full max-w-xs p-6">
+      <div class="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center mb-3">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+      </div>
+      <h2 class="text-base font-bold text-slate-900">เข้าสู่โหมดแอดมิน</h2>
+      <p class="text-xs text-slate-500 mt-1">ใส่รหัส PIN เพื่อจัดการหมวดหมู่และสติกเกอร์ (ค่าเริ่มต้น: <span class="font-mono font-semibold text-slate-800">2026</span>)</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••" class="mt-4 w-full px-4 py-2.5 text-center tracking-widest text-sm font-mono rounded-2xl border border-[#EAECEF] bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/15 transition" />
+      <p id="pinError" class="text-xs text-red-600 mt-2 hidden text-center">รหัส PIN ไม่ถูกต้อง กรุณาลองอีกครั้ง</p>
+      <div class="mt-5 flex gap-2">
+        <button id="pinCancelBtn" type="button" class="flex-1 py-2.5 text-xs font-medium rounded-full border border-[#EAECEF] bg-white hover:bg-slate-50 text-slate-700 cursor-pointer transition">
+          ยกเลิก
+        </button>
+        <button id="pinConfirmBtn" type="button" class="flex-1 py-2.5 text-xs font-semibold rounded-full bg-slate-900 hover:bg-slate-800 text-white cursor-pointer transition">
+          ยืนยัน
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Confirm Modal (used for Clear All & Delete Category) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/35 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl border border-[#EAECEF] shadow-2xl w-full max-w-xs p-6">
+      <h2 id="confirmTitle" class="text-base font-bold text-slate-900">ยืนยันการทำงาน</h2>
+      <p id="confirmMessage" class="text-xs text-slate-500 mt-1.5 leading-relaxed"></p>
+      <div class="mt-5 flex gap-2">
+        <button id="confirmCancelBtn" type="button" class="flex-1 py-2.5 text-xs font-medium rounded-full border border-[#EAECEF] bg-white hover:bg-slate-50 text-slate-700 cursor-pointer transition">
+          ยกเลิก
+        </button>
+        <button id="confirmOkBtn" type="button" class="flex-1 py-2.5 text-xs font-semibold rounded-full bg-red-600 hover:bg-red-700 text-white cursor-pointer transition">
+          ยืนยัน
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900/95 backdrop-blur-md text-white text-xs font-medium shadow-xl whitespace-nowrap"></div>
+
   <script>
+    // =========================================================================
+    // Configuration & Persistent Category State
+    // =========================================================================
     const ADMIN_PIN = "2026";
     const DB_NAME = "theo_sticker_db";
     const STORE_NAME = "stickers";
+    const CATS_STORAGE_KEY = "theo_sticker_categories_v1";
+    const DEFAULT_CATEGORIES = ["กวนๆ ฮาๆ", "หัวหน้าแม่บ้าน", "คู่หู 3D", "ครอบครัว", "การ์ตูนเดี่ยว"];
+    const FALLBACK_CATEGORY = "การ์ตูนเดี่ยว";
 
+    let categories = loadCategories();
     let isAdmin = false;
     let currentBg = "bg-checker";
+    let currentCategory = "ทั้งหมด";
+    let searchQuery = "";
+    let selectedIds = new Set();
     let items = [];
+    let pendingConfirmAction = null;
 
-    const grid = document.getElementById("grid");
-    const countText = document.getElementById("countText");
-    const packFilter = document.getElementById("packFilter");
-    const targetPack = document.getElementById("targetPack");
-    const tolRange = document.getElementById("tolRange");
-    const padRange = document.getElementById("padRange");
-    const tolVal = document.getElementById("tolVal");
-    const padVal = document.getElementById("padVal");
+    function loadCategories() {
+      try {
+        const raw = localStorage.getItem(CATS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            const unique = [...new Set(parsed.map(c => String(c).trim()).filter(Boolean))];
+            if (!unique.includes(FALLBACK_CATEGORY)) unique.push(FALLBACK_CATEGORY);
+            return unique;
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      }
+      return [...DEFAULT_CATEGORIES];
+    }
 
+    function saveCategories() {
+      try {
+        localStorage.setItem(CATS_STORAGE_KEY, JSON.stringify(categories));
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // =========================================================================
+    // Dynamic JSZip Loader
+    // =========================================================================
+    function loadJSZip() {
+      if (window.JSZip) return Promise.resolve(window.JSZip);
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+        script.onload = () => resolve(window.JSZip);
+        script.onerror = () => reject(new Error("ไม่สามารถโหลด JSZip ได้"));
+        document.head.appendChild(script);
+      });
+    }
+
+    // =========================================================================
+    // Built-in Die-Cut Transparent SVG Sticker Generator (6 Samples)
+    // =========================================================================
+    function createCartoonStickerSvg(opts) {
+      const { bgBadge, hairColor, shirtColor, tieColor, mood, caption, accentColor, skinTone = "#FDE6D2" } = opts;
+      let eyes = "";
+      let mouth = "";
+      let extra = "";
+
+      if (mood === "sleepy") {
+        eyes = `
+          <path d="M98 119 Q106 125 114 119" stroke="#1E293B" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+          <path d="M136 119 Q144 125 152 119" stroke="#1E293B" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
+        mouth = `<ellipse cx="125" cy="140" rx="6" ry="7.5" fill="#F87171" stroke="#1E293B" stroke-width="2.5"/>`;
+        extra = `
+          <text x="172" y="92" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="22" fill="#3B82F6" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">Z</text>
+          <text x="190" y="74" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="16" fill="#60A5FA" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">z</text>`;
+      } else if (mood === "run") {
+        eyes = `
+          <circle cx="106" cy="117" r="5.2" fill="#1E293B"/>
+          <circle cx="144" cy="117" r="5.2" fill="#1E293B"/>
+          <circle cx="108" cy="115" r="2" fill="#FFFFFF"/>
+          <circle cx="146" cy="115" r="2" fill="#FFFFFF"/>`;
+        mouth = `<path d="M112 135 Q125 150 138 135 Z" fill="#FB7185" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>`;
+        extra = `
+          <path d="M56 128 L38 128 M62 144 L44 144" stroke="${accentColor}" stroke-width="5" stroke-linecap="round"/>`;
+      } else if (mood === "smirk") {
+        eyes = `
+          <path d="M97 118 Q106 112 115 118" stroke="#1E293B" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+          <circle cx="144" cy="118" r="5" fill="#1E293B"/>
+          <circle cx="146" cy="116" r="1.8" fill="#FFFFFF"/>`;
+        mouth = `<path d="M113 139 Q128 146 140 133" stroke="#1E293B" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+        extra = `<path d="M180 92 L184 80 L188 92 L200 96 L188 100 L184 112 L180 100 L168 96 Z" fill="#F59E0B" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"/>`;
+      } else if (mood === "happy") {
+        eyes = `
+          <path d="M98 120 Q106 111 114 120" stroke="#1E293B" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+          <path d="M136 120 Q144 111 152 120" stroke="#1E293B" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
+        mouth = `<path d="M113 135 Q125 148 137 135" stroke="#1E293B" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+        extra = `
+          <circle cx="184" cy="96" r="11" fill="${accentColor}" stroke="#FFFFFF" stroke-width="3"/>
+          <path d="M179 96 L183 100 L189 92" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      } else if (mood === "wave") {
+        eyes = `
+          <circle cx="106" cy="117" r="5" fill="#1E293B"/>
+          <circle cx="144" cy="117" r="5" fill="#1E293B"/>
+          <circle cx="108" cy="115" r="2" fill="#FFFFFF"/>
+          <circle cx="146" cy="115" r="2" fill="#FFFFFF"/>`;
+        mouth = `<path d="M114 136 Q125 147 136 136" stroke="#1E293B" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+        extra = `
+          <path d="M180 120 Q196 106 190 92" stroke="${skinTone}" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <path d="M180 120 Q196 106 190 92" stroke="#1E293B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M198 86 Q204 82 204 90" stroke="${accentColor}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      } else {
+        eyes = `
+          <circle cx="106" cy="118" r="5" fill="#1E293B"/>
+          <circle cx="144" cy="118" r="5" fill="#1E293B"/>
+          <circle cx="108" cy="116" r="1.8" fill="#FFFFFF"/>
+          <circle cx="146" cy="116" r="1.8" fill="#FFFFFF"/>`;
+        mouth = `<path d="M115 136 Q125 144 135 136" stroke="#1E293B" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+      }
+
+      const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="250" height="250" viewBox="0 0 250 250">
+        <g>
+          <rect x="26" y="14" width="198" height="48" rx="24" fill="#FFFFFF"/>
+          <circle cx="125" cy="126" r="64" fill="#FFFFFF"/>
+          <rect x="74" y="156" width="102" height="50" rx="25" fill="#FFFFFF"/>
+          <circle cx="69" cy="122" r="17" fill="#FFFFFF"/>
+          <circle cx="181" cy="122" r="17" fill="#FFFFFF"/>
+        </g>
+        <rect x="34" y="21" width="182" height="34" rx="17" fill="${bgBadge}" stroke="#FFFFFF" stroke-width="5"/>
+        <text x="125" y="44" text-anchor="middle" font-family="'Noto Sans Thai', 'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="700" fill="#FFFFFF">${caption}</text>
+        <path d="M78 198 C78 166 172 166 172 198 Z" fill="${shirtColor}" stroke="#1E293B" stroke-width="3.8" stroke-linejoin="round"/>
+        ${tieColor ? `<polygon points="125,172 119,184 125,198 131,184" fill="${tieColor}" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>` : ""}
+        <circle cx="71" cy="122" r="10" fill="${skinTone}" stroke="#1E293B" stroke-width="3.8"/>
+        <circle cx="179" cy="122" r="10" fill="${skinTone}" stroke="#1E293B" stroke-width="3.8"/>
+        <circle cx="125" cy="120" r="52" fill="${skinTone}" stroke="#1E293B" stroke-width="3.8"/>
+        <path d="M73 114 C72 67 178 67 177 114 C166 94 144 89 125 99 C108 89 88 93 73 114 Z" fill="${hairColor}" stroke="#1E293B" stroke-width="3.8" stroke-linejoin="round"/>
+        <ellipse cx="94" cy="132" rx="8.5" ry="5" fill="#FCA5A5" opacity="0.65"/>
+        <ellipse cx="156" cy="132" rx="8.5" ry="5" fill="#FCA5A5" opacity="0.65"/>
+        ${eyes}
+        ${mouth}
+        ${extra}
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.trim());
+    }
+
+    const DEFAULT_STICKERS = [
+      { id: "sample_1", name: "ตื่นยังงง?", pack: "กวนๆ ฮาๆ", dataUrl: createCartoonStickerSvg({ bgBadge: "#EF4444", hairColor: "#4A3728", shirtColor: "#FFFFFF", tieColor: "#1D4ED8", mood: "sleepy", caption: "ตื่นยังงง?", accentColor: "#3B82F6" }) },
+      { id: "sample_2", name: "กำลังไป!", pack: "กวนๆ ฮาๆ", dataUrl: createCartoonStickerSvg({ bgBadge: "#F59E0B", hairColor: "#4A3728", shirtColor: "#FFFFFF", tieColor: "#1D4ED8", mood: "run", caption: "กำลังไป!", accentColor: "#F59E0B" }) },
+      { id: "sample_3", name: "สวัสดีค่ะ", pack: "หัวหน้าแม่บ้าน", dataUrl: createCartoonStickerSvg({ bgBadge: "#10B981", hairColor: "#334155", shirtColor: "#E0F2FE", tieColor: "#0284C7", mood: "happy", caption: "สวัสดีค่ะ", accentColor: "#10B981" }) },
+      { id: "sample_4", name: "ฮัลโหลลล", pack: "คู่หู 3D", dataUrl: createCartoonStickerSvg({ bgBadge: "#6366F1", hairColor: "#475569", shirtColor: "#FEF3C7", tieColor: "", mood: "smirk", caption: "ฮัลโหลลล", accentColor: "#6366F1" }) },
+      { id: "sample_5", name: "บ๊ายบาย", pack: "ครอบครัว", dataUrl: createCartoonStickerSvg({ bgBadge: "#F97316", hairColor: "#78350F", shirtColor: "#DCFCE7", tieColor: "", mood: "wave", caption: "บ๊ายบาย", accentColor: "#F97316" }) },
+      { id: "sample_6", name: "เค.. ตามนั้น", pack: "การ์ตูนเดี่ยว", dataUrl: createCartoonStickerSvg({ bgBadge: "#EC4899", hairColor: "#4A3728", shirtColor: "#FFFFFF", tieColor: "#1D4ED8", mood: "smirk", caption: "เค.. ตามนั้น", accentColor: "#EC4899" }) },
+    ];
+
+    // =========================================================================
+    // IndexedDB Persistence (`theo_sticker_db`)
+    // =========================================================================
     function openDb() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, 1);
@@ -220,7 +574,7 @@
       });
     }
 
-    async function loadAll() {
+    async function dbGetAll() {
       const db = await openDb();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, "readonly");
@@ -230,7 +584,7 @@
       });
     }
 
-    async function putItem(item) {
+    async function dbPut(item) {
       const db = await openDb();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, "readwrite");
@@ -240,7 +594,7 @@
       });
     }
 
-    async function deleteItem(id) {
+    async function dbDelete(id) {
       const db = await openDb();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, "readwrite");
@@ -250,7 +604,7 @@
       });
     }
 
-    async function clearDb() {
+    async function dbClear() {
       const db = await openDb();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, "readwrite");
@@ -260,6 +614,67 @@
       });
     }
 
+    // =========================================================================
+    // Toast & Confirm Modal Helpers
+    // =========================================================================
+    const toastEl = document.getElementById("toast");
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 2500);
+    }
+
+    const confirmModal = document.getElementById("confirmModal");
+    function openConfirm(title, message, onConfirm, okLabel = "ยืนยัน") {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      document.getElementById("confirmOkBtn").textContent = okLabel;
+      pendingConfirmAction = onConfirm;
+      confirmModal.classList.remove("hidden");
+      confirmModal.classList.add("flex");
+    }
+
+    document.getElementById("confirmCancelBtn").addEventListener("click", () => {
+      pendingConfirmAction = null;
+      confirmModal.classList.add("hidden");
+      confirmModal.classList.remove("flex");
+    });
+
+    document.getElementById("confirmOkBtn").addEventListener("click", async () => {
+      const action = pendingConfirmAction;
+      pendingConfirmAction = null;
+      confirmModal.classList.add("hidden");
+      confirmModal.classList.remove("flex");
+      if (action) await action();
+    });
+
+    function updateStatusBadge(count) {
+      const core = document.getElementById("statusCore");
+      const ping = document.getElementById("statusPing");
+      const label = document.getElementById("statusLabel");
+      if (isAdmin) {
+        core.className = "relative inline-flex rounded-full h-3 w-3 bg-amber-500 border-2 border-white";
+        ping.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75";
+        label.className = "hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/70";
+        label.textContent = "โหมดแอดมิน";
+      } else if (count === 0) {
+        core.className = "relative inline-flex rounded-full h-3 w-3 bg-red-500 border-2 border-white";
+        ping.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75";
+        label.className = "hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-50 text-red-700 border border-red-200/70";
+        label.textContent = "ยังไม่มีไฟล์";
+      } else {
+        core.className = "relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-white";
+        ping.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
+        label.className = "hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70";
+        label.textContent = "พร้อมใช้งาน";
+      }
+    }
+
+    // =========================================================================
+    // Canvas Auto-Cutout Engine (Flood-Fill + Trim + Optional White Die-Cut)
+    // =========================================================================
     function fileToImage(file) {
       return new Promise((resolve, reject) => {
         const url = URL.createObjectURL(file);
@@ -270,50 +685,78 @@
       });
     }
 
-    // ตัดพื้นหลังรอบนอก (รองรับทั้งขอบขาว/สว่าง และขอบดำ) + ครอปชิดการ์ตูนเดี่ยว ๆ
-    function autoCutoutPng(img, tol = 38, pad = 24, outSize = 512) {
+    function applyWhiteDieCut(srcCanvas, strokePx = 6) {
+      const w = srcCanvas.width;
+      const h = srcCanvas.height;
+      const out = document.createElement("canvas");
+      out.width = w;
+      out.height = h;
+      const octx = out.getContext("2d");
+
+      // Draw silhouette expanded in 8 directions as crisp white outline
+      const silhouette = document.createElement("canvas");
+      silhouette.width = w;
+      silhouette.height = h;
+      const sctx = silhouette.getContext("2d");
+      sctx.drawImage(srcCanvas, 0, 0);
+      sctx.globalCompositeOperation = "source-in";
+      sctx.fillStyle = "#ffffff";
+      sctx.fillRect(0, 0, w, h);
+
+      const steps = 12;
+      for (let i = 0; i < steps; i++) {
+        const angle = (i / steps) * Math.PI * 2;
+        octx.drawImage(silhouette, Math.cos(angle) * strokePx, Math.sin(angle) * strokePx);
+      }
+      octx.drawImage(srcCanvas, 0, 0);
+      return out;
+    }
+
+    function autoCutoutPng(img, tol = 38, pad = 24, addDieCut = true, outSize = 512) {
       const srcCanvas = document.createElement("canvas");
       srcCanvas.width = img.naturalWidth;
       srcCanvas.height = img.naturalHeight;
       const sctx = srcCanvas.getContext("2d");
       sctx.drawImage(img, 0, 0);
-      const data = sctx.getImageData(0, 0, srcCanvas.width, srcCanvas.height);
-      const px = data.data;
-      const w = srcCanvas.width, h = srcCanvas.height;
 
-      const corners = [
-        [0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]
-      ].map(([x, y]) => {
+      const imageData = sctx.getImageData(0, 0, srcCanvas.width, srcCanvas.height);
+      const px = imageData.data;
+      const w = srcCanvas.width;
+      const h = srcCanvas.height;
+
+      const corners = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]];
+      const bg = [0, 0, 0];
+      corners.forEach(([x, y]) => {
         const i = (y * w + x) * 4;
-        return [px[i], px[i + 1], px[i + 2]];
+        bg[0] += px[i]; bg[1] += px[i + 1]; bg[2] += px[i + 2];
       });
-      const bg = [0, 1, 2].map(c => corners.reduce((s, v) => s + v[c], 0) / 4);
+      bg[0] /= 4; bg[1] /= 4; bg[2] /= 4;
 
       const dist = (i) => Math.hypot(px[i] - bg[0], px[i + 1] - bg[1], px[i + 2] - bg[2]);
       const visited = new Uint8Array(w * h);
-      const q = [];
+      const queue = [];
 
-      for (let x = 0; x < w; x++) { q.push(x, (h - 1) * w + x); }
-      for (let y = 0; y < h; y++) { q.push(y * w, y * w + (w - 1)); }
+      for (let x = 0; x < w; x++) queue.push(x, (h - 1) * w + x);
+      for (let y = 0; y < h; y++) queue.push(y * w, y * w + (w - 1));
 
       let head = 0;
-      while (head < q.length) {
-        const pos = q[head++];
+      while (head < queue.length) {
+        const pos = queue[head++];
         if (pos < 0 || pos >= w * h || visited[pos]) continue;
         visited[pos] = 1;
         const idx = pos * 4;
         if (px[idx + 3] > 10 && dist(idx) <= tol) {
           px[idx + 3] = 0;
-          const x = pos % w, y = (pos - x) / w;
-          if (x > 0) q.push(pos - 1);
-          if (x < w - 1) q.push(pos + 1);
-          if (y > 0) q.push(pos - w);
-          if (y < h - 1) q.push(pos + w);
+          const x = pos % w;
+          const y = (pos - x) / w;
+          if (x > 0) queue.push(pos - 1);
+          if (x < w - 1) queue.push(pos + 1);
+          if (y > 0) queue.push(pos - w);
+          if (y < h - 1) queue.push(pos + w);
         }
       }
-      sctx.putImageData(data, 0, 0);
+      sctx.putImageData(imageData, 0, 0);
 
-      // หา bounding box ของตัวละคร
       let minX = w, minY = h, maxX = -1, maxY = -1;
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
@@ -326,15 +769,17 @@
         }
       }
 
-      const out = document.createElement("canvas");
-      out.width = outSize;
-      out.height = outSize;
-      const octx = out.getContext("2d");
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = outSize;
+      outCanvas.height = outSize;
+      const octx = outCanvas.getContext("2d");
 
       if (maxX >= minX && maxY >= minY) {
         const cw = maxX - minX + 1;
         const ch = maxY - minY + 1;
-        const scale = Math.min((outSize - pad * 2) / cw, (outSize - pad * 2) / ch);
+        const safePad = addDieCut ? Math.max(pad, 10) : pad;
+        const maxDraw = Math.max(16, outSize - safePad * 2);
+        const scale = Math.min(maxDraw / cw, maxDraw / ch);
         const dw = Math.max(1, Math.round(cw * scale));
         const dh = Math.max(1, Math.round(ch * scale));
         const dx = Math.round((outSize - dw) / 2);
@@ -343,177 +788,564 @@
       } else {
         octx.drawImage(srcCanvas, 0, 0, outSize, outSize);
       }
-      return out.toDataURL("image/png");
+
+      const finalCanvas = addDieCut ? applyWhiteDieCut(outCanvas, 6) : outCanvas;
+      return finalCanvas.toDataURL("image/png");
     }
 
-    function refreshPacksFilter() {
-      const prev = packFilter.value || "ทั้งหมด";
-      const packs = ["ทั้งหมด", ...new Set(items.map(i => i.pack))];
-      packFilter.innerHTML = packs.map(p => `<option value="${p}">${p}</option>`).join("");
-      packFilter.value = packs.includes(prev) ? prev : "ทั้งหมด";
-    }
-
-    function render() {
-      refreshPacksFilter();
-      const filter = packFilter.value || "ทั้งหมด";
-      const list = filter === "ทั้งหมด" ? items : items.filter(i => i.pack === filter);
-      countText.textContent = `${list.length} ใบ`;
-
-      grid.innerHTML = "";
-      list.forEach(item => {
-        const card = document.createElement("div");
-        card.className = "card";
-
-        const stage = document.createElement("div");
-        stage.className = `stage ${currentBg}`;
-        const img = document.createElement("img");
-        img.src = item.dataUrl;
-        img.alt = item.name;
-        stage.appendChild(img);
-
-        const input = document.createElement("input");
-        input.className = "name-input";
-        input.value = item.name;
-        input.readOnly = !isAdmin;
-        input.addEventListener("change", async () => {
-          item.name = input.value.trim() || item.name;
-          await putItem(item);
-        });
-
-        const actions = document.createElement("div");
-        actions.className = "actions";
-
-        const dl = document.createElement("a");
-        dl.className = "btn";
-        dl.href = item.dataUrl;
-        dl.download = `${item.name}.png`;
-        dl.textContent = "โหลด PNG";
-
-        const del = document.createElement("button");
-        del.className = "danger admin-only";
-        del.type = "button";
-        del.textContent = "ลบ";
-        del.addEventListener("click", async () => {
-          await deleteItem(item.id);
-          items = items.filter(x => x.id !== item.id);
-          render();
-        });
-
-        actions.append(dl, del);
-        card.append(stage, input, actions);
-        grid.appendChild(card);
+    function dataUrlToPngBlob(dataUrl, size = 512) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          canvas.getContext("2d").drawImage(img, 0, 0, size, size);
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error("PNG conversion failed"));
+          }, "image/png");
+        };
+        img.onerror = reject;
+        img.src = dataUrl;
       });
     }
 
+    // =========================================================================
+    // Dynamic Category Rendering & Management
+    // =========================================================================
+    const categoryChipsEl = document.getElementById("categoryChips");
+    const targetPackEl = document.getElementById("targetPack");
+    const adminCategoryListEl = document.getElementById("adminCategoryList");
+
+    function getCategoryCount(cat) {
+      if (cat === "ทั้งหมด") return items.length;
+      return items.filter(i => i.pack === cat).length;
+    }
+
+    function getFilteredList() {
+      const q = searchQuery.trim().toLowerCase();
+      return items.filter(item => {
+        const matchCat = currentCategory === "ทั้งหมด" || item.pack === currentCategory;
+        const matchSearch = !q || (item.name || "").toLowerCase().includes(q) || (item.pack || "").toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+    }
+
+    function renderCategoryControls() {
+      const allCats = ["ทั้งหมด", ...categories];
+      if (!allCats.includes(currentCategory)) currentCategory = "ทั้งหมด";
+
+      // 1. Top Pill Filter Chips with live count badges
+      categoryChipsEl.innerHTML = "";
+      allCats.forEach((cat) => {
+        const active = currentCategory === cat;
+        const count = getCategoryCount(cat);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = active
+          ? "px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-900 text-white shadow-xs whitespace-nowrap cursor-pointer transition inline-flex items-center gap-1.5"
+          : "px-3 py-1.5 text-xs font-medium rounded-full bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 border border-[#EAECEF] whitespace-nowrap cursor-pointer transition inline-flex items-center gap-1.5";
+        btn.innerHTML = `<span>${cat}</span><span class="px-1.5 py-0.2 rounded-full text-[10px] font-semibold ${active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"}">${count}</span>`;
+        btn.addEventListener("click", () => {
+          currentCategory = cat;
+          render();
+        });
+        categoryChipsEl.appendChild(btn);
+      });
+
+      // 2. Admin "หมวดที่นำเข้า" dropdown
+      const prevTarget = targetPackEl.value;
+      targetPackEl.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join("");
+      targetPackEl.value = categories.includes(prevTarget) ? prevTarget : categories[0];
+
+      // 3. Admin "จัดการหมวดหมู่" pill list with delete buttons
+      adminCategoryListEl.innerHTML = "";
+      categories.forEach((cat) => {
+        const count = getCategoryCount(cat);
+        const isDefaultProtected = cat === FALLBACK_CATEGORY;
+        const chip = document.createElement("div");
+        chip.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#EAECEF] bg-slate-50 text-xs font-medium text-slate-700";
+
+        const label = document.createElement("span");
+        label.textContent = `${cat} (${count})`;
+        chip.appendChild(label);
+
+        if (!isDefaultProtected) {
+          const rmBtn = document.createElement("button");
+          rmBtn.type = "button";
+          rmBtn.title = `ลบหมวด ${cat}`;
+          rmBtn.className = "ml-0.5 text-slate-400 hover:text-red-600 cursor-pointer leading-none text-sm font-bold";
+          rmBtn.textContent = "×";
+          rmBtn.addEventListener("click", () => deleteCategory(cat));
+          chip.appendChild(rmBtn);
+        }
+        adminCategoryListEl.appendChild(chip);
+      });
+    }
+
+    function addCategory() {
+      const input = document.getElementById("newCategoryInput");
+      const name = input.value.trim();
+      if (!name) return;
+      if (name === "ทั้งหมด" || categories.includes(name)) {
+        showToast("มีหมวดหมู่นี้อยู่แล้ว");
+        return;
+      }
+      categories.push(name);
+      saveCategories();
+      input.value = "";
+      targetPackEl.value = name;
+      render();
+      showToast(`เพิ่มหมวด "${name}" เรียบร้อย`);
+    }
+
+    function deleteCategory(cat) {
+      if (cat === FALLBACK_CATEGORY) return;
+      const count = getCategoryCount(cat);
+      const msg = count > 0
+        ? `หมวด "${cat}" มีสติกเกอร์ ${count} ใบ ระบบจะย้ายไปไว้ที่ "${FALLBACK_CATEGORY}" ให้อัตโนมัติ ยืนยันการลบหรือไม่?`
+        : `ต้องการลบหมวด "${cat}" หรือไม่?`;
+
+      openConfirm("ลบหมวดหมู่", msg, async () => {
+        for (const item of items) {
+          if (item.pack === cat) {
+            item.pack = FALLBACK_CATEGORY;
+            await dbPut(item);
+          }
+        }
+        categories = categories.filter(c => c !== cat);
+        saveCategories();
+        if (currentCategory === cat) currentCategory = "ทั้งหมด";
+        render();
+        showToast(`ลบหมวด "${cat}" แล้ว`);
+      }, "ลบหมวดหมู่");
+    }
+
+    // =========================================================================
+    // Render Gallery Grid & Multi-select Bar
+    // =========================================================================
+    const gridEl = document.getElementById("grid");
+    const emptyStateEl = document.getElementById("emptyState");
+    const countTextEl = document.getElementById("countText");
+    const countTextMobileEl = document.getElementById("countTextMobile");
+    const selectionBarEl = document.getElementById("selectionBar");
+    const selectedCountBadgeEl = document.getElementById("selectedCountBadge");
+
+    function updateSelectionBar() {
+      // Remove stale selections
+      const existingIds = new Set(items.map(i => i.id));
+      selectedIds = new Set([...selectedIds].filter(id => existingIds.has(id)));
+      const n = selectedIds.size;
+      selectedCountBadgeEl.textContent = n;
+      selectionBarEl.classList.toggle("hidden", n === 0);
+    }
+
+    function render() {
+      renderCategoryControls();
+      const list = getFilteredList();
+
+      const labelText = `${list.length} ใบ`;
+      countTextEl.textContent = labelText;
+      countTextMobileEl.textContent = labelText;
+      updateStatusBadge(items.length);
+      updateSelectionBar();
+
+      if (list.length === 0) {
+        gridEl.innerHTML = "";
+        emptyStateEl.classList.remove("hidden");
+        return;
+      }
+
+      emptyStateEl.classList.add("hidden");
+      gridEl.innerHTML = "";
+
+      list.forEach((item) => {
+        const isSelected = selectedIds.has(item.id);
+        const card = document.createElement("article");
+        card.className = `sticker-card group relative bg-white border ${isSelected ? "border-slate-900 ring-2 ring-slate-900/10" : "border-[#EAECEF]"} rounded-3xl p-3 flex flex-col gap-2.5 shadow-soft hover:shadow-soft-hover hover:-translate-y-0.5 transition-all duration-200`;
+
+        // Multi-select checkbox overlay
+        const selectBtn = document.createElement("button");
+        selectBtn.type = "button";
+        selectBtn.title = isSelected ? "ยกเลิกการเลือก" : "เลือกสติกเกอร์นี้";
+        selectBtn.className = `absolute top-4 left-4 z-10 h-6 w-6 rounded-full border flex items-center justify-center transition cursor-pointer ${
+          isSelected
+            ? "bg-slate-900 border-slate-900 text-white"
+            : "bg-white/90 border-slate-300 text-transparent opacity-0 group-hover:opacity-100"
+        }`;
+        selectBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+        selectBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (selectedIds.has(item.id)) selectedIds.delete(item.id);
+          else selectedIds.add(item.id);
+          render();
+        });
+
+        // Large Rounded Preview Stage (aspect-square)
+        const stage = document.createElement("div");
+        stage.className = `aspect-square rounded-2xl border border-[#EAECEF]/80 flex items-center justify-center p-4 overflow-hidden transition-colors duration-200 ${currentBg}`;
+
+        const img = document.createElement("img");
+        img.src = item.dataUrl;
+        img.alt = item.name;
+        img.className = "sticker-img w-full h-full object-contain select-none";
+        stage.appendChild(img);
+
+        // Editable caption in Admin Mode
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.value = item.name;
+        nameInput.readOnly = !isAdmin;
+        nameInput.className = isAdmin
+          ? "w-full px-2.5 py-1 text-xs font-semibold text-center text-slate-900 bg-slate-50 border border-[#EAECEF] rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+          : "w-full px-1 py-0.5 text-[13px] font-semibold text-center text-slate-800 bg-transparent border border-transparent truncate cursor-default focus:outline-none";
+
+        nameInput.addEventListener("change", async () => {
+          item.name = nameInput.value.trim() || item.name;
+          await dbPut(item);
+          showToast("บันทึกชื่อสติกเกอร์แล้ว");
+        });
+
+        // Inline Category Reassignment (Admin Mode only)
+        const catSelect = document.createElement("select");
+        catSelect.className = "admin-block w-full px-2 py-1 text-[11px] font-medium text-slate-600 bg-slate-50 border border-[#EAECEF] rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/10 cursor-pointer";
+        catSelect.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join("");
+        catSelect.value = categories.includes(item.pack) ? item.pack : FALLBACK_CATEGORY;
+        catSelect.addEventListener("change", async () => {
+          item.pack = catSelect.value;
+          await dbPut(item);
+          render();
+          showToast(`ย้ายไปหมวด "${item.pack}" แล้ว`);
+        });
+
+        // Clean Actions Row
+        const actions = document.createElement("div");
+        actions.className = "flex items-center gap-1.5";
+
+        const dlBtn = document.createElement("button");
+        dlBtn.type = "button";
+        dlBtn.className = "flex-1 py-2 px-3 text-xs font-medium rounded-full border border-[#EAECEF] bg-slate-50/80 hover:bg-slate-900 hover:text-white hover:border-slate-900 text-slate-700 transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5";
+        dlBtn.innerHTML = `
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          <span>โหลด PNG</span>`;
+        dlBtn.addEventListener("click", async () => {
+          try {
+            const blob = await dataUrlToPngBlob(item.dataUrl, 512);
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = `${item.name || "sticker"}.png`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+            showToast(`ดาวน์โหลด "${item.name}.png" แล้ว`);
+          } catch {
+            showToast("ไม่สามารถดาวน์โหลดไฟล์ได้");
+          }
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "admin-only py-2 px-3 text-xs font-medium rounded-full border border-red-200/80 bg-red-50 hover:bg-red-600 hover:text-white text-red-600 transition-colors cursor-pointer items-center justify-center";
+        delBtn.textContent = "ลบ";
+        delBtn.addEventListener("click", async () => {
+          await dbDelete(item.id);
+          items = items.filter(x => x.id !== item.id);
+          selectedIds.delete(item.id);
+          render();
+          showToast("ลบสติกเกอร์แล้ว");
+        });
+
+        actions.append(dlBtn, delBtn);
+        card.append(selectBtn, stage, nameInput, catSelect, actions);
+        gridEl.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // Batch ZIP Download Helper
+    // =========================================================================
+    async function downloadListAsZip(list, zipFilename) {
+      if (!list.length) {
+        showToast("ไม่มีไฟล์ให้ดาวน์โหลด");
+        return;
+      }
+      try {
+        showToast("กำลังเตรียมไฟล์ .ZIP...");
+        const JSZipLib = await loadJSZip();
+        const zip = new JSZipLib();
+        for (let i = 0; i < list.length; i++) {
+          const it = list[i];
+          const blob = await dataUrlToPngBlob(it.dataUrl, 512);
+          const safeName = `${String(i + 1).padStart(2, "0")}_${(it.name || "sticker").replace(/[\\/:*?"<>|]/g, "_")}.png`;
+          zip.file(safeName, blob);
+        }
+        const zipBlob = await zip.generateAsync({ type: "blob" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(zipBlob);
+        a.download = zipFilename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        showToast(`ดาวน์โหลด ${list.length} ไฟล์ (.ZIP) เรียบร้อย`);
+      } catch {
+        showToast("ไม่สามารถสร้างไฟล์ .ZIP ได้");
+      }
+    }
+
+    // =========================================================================
+    // Event Listeners
+    // =========================================================================
+    // Add Category
+    document.getElementById("addCategoryBtn").addEventListener("click", addCategory);
+    document.getElementById("newCategoryInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addCategory();
+    });
+
+    // Search
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    // Copy Shareable Link
+    document.getElementById("copyLinkBtn").addEventListener("click", () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set("category", currentCategory);
+      const text = url.toString();
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(`คัดลอกลิงก์หมวด "${currentCategory}" แล้ว`);
+      } catch {
+        showToast("ไม่สามารถคัดลอกลิงก์ได้");
+      }
+      document.body.removeChild(ta);
+    });
+
+    // Selection Bar Actions
+    document.getElementById("selectAllVisibleBtn").addEventListener("click", () => {
+      getFilteredList().forEach(i => selectedIds.add(i.id));
+      render();
+    });
+    document.getElementById("clearSelectionBtn").addEventListener("click", () => {
+      selectedIds.clear();
+      render();
+    });
+    document.getElementById("downloadSelectedBtn").addEventListener("click", () => {
+      const list = items.filter(i => selectedIds.has(i.id));
+      downloadListAsZip(list, "theo-stickers-selected.zip");
+    });
+
+    // Download Visible Category ZIP
+    document.getElementById("downloadZipBtn").addEventListener("click", () => {
+      downloadListAsZip(getFilteredList(), `theo-stickers-${currentCategory}.zip`);
+    });
+
+    // Segmented Background Switcher
+    document.querySelectorAll(".bg-seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentBg = btn.dataset.bg;
+        document.querySelectorAll(".bg-seg-btn").forEach((b) => {
+          const isActive = b.dataset.bg === currentBg;
+          b.className = isActive
+            ? "bg-seg-btn px-3 py-1 text-xs font-medium rounded-full transition bg-white text-slate-900 shadow-xs cursor-pointer"
+            : "bg-seg-btn px-3 py-1 text-xs font-medium rounded-full transition text-slate-500 hover:text-slate-900 cursor-pointer";
+        });
+        render();
+      });
+    });
+
+    // Admin Mode Toggle & PIN Modal
+    const pinModal = document.getElementById("pinModal");
+    const pinInput = document.getElementById("pinInput");
+    const pinError = document.getElementById("pinError");
+    const adminToggleLabel = document.getElementById("adminToggleLabel");
+
+    document.getElementById("adminToggleBtn").addEventListener("click", () => {
+      if (isAdmin) {
+        isAdmin = false;
+        document.body.classList.remove("admin-mode");
+        adminToggleLabel.textContent = "โหมดแอดมิน";
+        render();
+        showToast("ออกจากโหมดแอดมินแล้ว");
+      } else {
+        pinInput.value = "";
+        pinError.classList.add("hidden");
+        pinModal.classList.remove("hidden");
+        pinModal.classList.add("flex");
+        setTimeout(() => pinInput.focus(), 60);
+      }
+    });
+
+    function verifyPin() {
+      if (pinInput.value === ADMIN_PIN) {
+        isAdmin = true;
+        document.body.classList.add("admin-mode");
+        adminToggleLabel.textContent = "ออกจากแอดมิน";
+        pinModal.classList.add("hidden");
+        pinModal.classList.remove("flex");
+        render();
+        showToast("เปิดโหมดแอดมินแล้ว");
+      } else {
+        pinError.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("pinConfirmBtn").addEventListener("click", verifyPin);
+    pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") verifyPin(); });
+    document.getElementById("pinCancelBtn").addEventListener("click", () => {
+      pinModal.classList.add("hidden");
+      pinModal.classList.remove("flex");
+    });
+
+    // Sliders
+    const tolRange = document.getElementById("tolRange");
+    const padRange = document.getElementById("padRange");
+    tolRange.addEventListener("input", () => document.getElementById("tolVal").textContent = tolRange.value);
+    padRange.addEventListener("input", () => document.getElementById("padVal").textContent = `${padRange.value} px`);
+
+    // Drag-and-Drop Upload
     async function handleFiles(fileList) {
       const files = Array.from(fileList || []).filter(f => f.type.startsWith("image/"));
       if (!files.length) return;
       const tol = Number(tolRange.value);
       const pad = Number(padRange.value);
+      const addDieCut = document.getElementById("dieCutToggle").checked;
+      const pack = targetPackEl.value || FALLBACK_CATEGORY;
 
+      showToast(`กำลังตัดขอบอัตโนมัติ ${files.length} ไฟล์...`);
       for (const f of files) {
-        const img = await fileToImage(f);
-        const dataUrl = autoCutoutPng(img, tol, pad, 512);
-        const item = {
-          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          name: f.name.replace(/\.[^.]+$/, ""),
-          pack: targetPack.value,
-          dataUrl
-        };
-        await putItem(item);
-        items.unshift(item);
+        try {
+          const img = await fileToImage(f);
+          const pngDataUrl = autoCutoutPng(img, tol, pad, addDieCut, 512);
+          const newItem = {
+            id: `stk_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            name: f.name.replace(/\.[^.]+$/, ""),
+            pack,
+            dataUrl: pngDataUrl,
+          };
+          await dbPut(newItem);
+          items.unshift(newItem);
+        } catch (err) {
+          console.error(err);
+        }
       }
       render();
+      showToast(`นำเข้า ${files.length} ไฟล์เรียบร้อย`);
     }
-
-    document.getElementById("adminToggleBtn").addEventListener("click", () => {
-      if (!isAdmin) {
-        const pin = prompt("ใส่รหัสแอดมิน (เริ่มต้น: 2026)");
-        if (pin !== ADMIN_PIN) return;
-      }
-      isAdmin = !isAdmin;
-      document.body.classList.toggle("admin-mode", isAdmin);
-      document.getElementById("adminToggleBtn").textContent = isAdmin ? "ออกจากแอดมิน" : "โหมดแอดมิน";
-      render();
-    });
 
     const dropzone = document.getElementById("dropzone");
     const uploadInput = document.getElementById("uploadInput");
-    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("drag"); });
-    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
-    dropzone.addEventListener("drop", e => { e.preventDefault(); dropzone.classList.remove("drag"); handleFiles(e.dataTransfer.files); });
-    uploadInput.addEventListener("change", e => handleFiles(e.target.files));
-
-    tolRange.addEventListener("input", () => tolVal.textContent = tolRange.value);
-    padRange.addEventListener("input", () => padVal.textContent = padRange.value);
-    packFilter.addEventListener("change", render);
-
-    document.querySelectorAll(".seg button").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".seg button").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentBg = btn.dataset.bg;
-        document.querySelectorAll(".stage").forEach(s => {
-          s.classList.remove("bg-checker", "bg-white", "bg-dark");
-          s.classList.add(currentBg);
-        });
-      });
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("border-slate-900", "bg-slate-50"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("border-slate-900", "bg-slate-50"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("border-slate-900", "bg-slate-50");
+      handleFiles(e.dataTransfer.files);
+    });
+    uploadInput.addEventListener("change", (e) => {
+      handleFiles(e.target.files);
+      uploadInput.value = "";
     });
 
-    document.getElementById("clearAllBtn").addEventListener("click", async () => {
-      if (!confirm("ลบสติกเกอร์ทั้งหมดในเครื่องใช่ไหม?")) return;
-      await clearDb();
-      items = [];
-      render();
-    });
-
+    // Export / Import JSON (includes categories + stickers)
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+      const payload = { version: 2, categories, items };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "theo-stickers-pack.json";
       a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      showToast("Export ชุดสติกเกอร์และหมวดหมู่แล้ว");
     });
 
-    document.getElementById("importJsonInput").addEventListener("change", async e => {
+    document.getElementById("importJsonInput").addEventListener("change", async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
-      const imported = JSON.parse(await f.text());
-      if (!Array.isArray(imported)) return;
-      for (const it of imported) {
-        if (it?.id && it?.dataUrl) await putItem(it);
+      try {
+        const parsed = JSON.parse(await f.text());
+        const importedItems = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : null);
+        if (!importedItems) throw new Error("Invalid JSON");
+
+        if (Array.isArray(parsed?.categories)) {
+          const merged = [...new Set([...categories, ...parsed.categories.map(c => String(c).trim()).filter(Boolean)])];
+          categories = merged;
+          saveCategories();
+        }
+        for (const it of importedItems) {
+          if (it?.id && it?.dataUrl) {
+            if (it.pack && !categories.includes(it.pack)) {
+              categories.push(it.pack);
+            }
+            await dbPut(it);
+          }
+        }
+        saveCategories();
+        items = await dbGetAll();
+        render();
+        showToast("Import ชุดสติกเกอร์เรียบร้อย");
+      } catch {
+        showToast("ไฟล์ JSON ไม่ถูกต้อง");
       }
-      items = await loadAll();
+      e.target.value = "";
+    });
+
+    // Reset Sample Stickers & Default Categories
+    document.getElementById("resetDemoBtn").addEventListener("click", async () => {
+      await dbClear();
+      categories = [...DEFAULT_CATEGORIES];
+      saveCategories();
+      for (const s of DEFAULT_STICKERS) await dbPut(s);
+      items = [...DEFAULT_STICKERS];
+      currentCategory = "ทั้งหมด";
+      selectedIds.clear();
       render();
+      showToast("รีเซ็ตชุดตัวอย่างและหมวดหมู่เรียบร้อย");
     });
 
-    document.getElementById("downloadZipBtn").addEventListener("click", async () => {
-      const filter = packFilter.value || "ทั้งหมด";
-      const list = filter === "ทั้งหมด" ? items : items.filter(i => i.pack === filter);
-      if (!list.length) return;
-
-      if (!window.JSZip) {
-        await new Promise((res, rej) => {
-          const s = document.createElement("script");
-          s.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
-          s.onload = res; s.onerror = rej;
-          document.head.appendChild(s);
-        });
-      }
-      const zip = new JSZip();
-      for (const it of list) {
-        const base64 = it.dataUrl.split(",")[1];
-        zip.file(`${it.name || it.id}.png`, base64, { base64: true });
-      }
-      const blob = await zip.generateAsync({ type: "blob" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${filter}-stickers.zip`;
-      a.click();
+    // Clear All Stickers
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      openConfirm(
+        "ยืนยันการล้างทั้งหมด",
+        "สติกเกอร์ทั้งหมดที่เก็บไว้ในเบราว์เซอร์นี้จะถูกลบออก คุณต้องการดำเนินการต่อหรือไม่?",
+        async () => {
+          await dbClear();
+          items = [];
+          selectedIds.clear();
+          render();
+          showToast("ล้างข้อมูลทั้งหมดแล้ว");
+        },
+        "ล้างทั้งหมด"
+      );
     });
 
+    // =========================================================================
+    // Initialize App (supports ?category= URL param)
+    // =========================================================================
     (async () => {
-      items = await loadAll();
+      try {
+        const urlCat = new URLSearchParams(window.location.search).get("category");
+        if (urlCat && (urlCat === "ทั้งหมด" || categories.includes(urlCat))) {
+          currentCategory = urlCat;
+        }
+        const stored = await dbGetAll();
+        if (stored.length > 0) {
+          items = stored;
+        } else {
+          for (const s of DEFAULT_STICKERS) await dbPut(s);
+          items = [...DEFAULT_STICKERS];
+        }
+      } catch {
+        items = [...DEFAULT_STICKERS];
+      }
       render();
     })();
   </script>
